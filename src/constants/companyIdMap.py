@@ -91,6 +91,7 @@ companyIdMap = {
     "GIBF1": 686,
     "GILB": 480,
     "GLBSL": 719,
+    "GLBSLP": 1735,
     "GLH": 755,
     "GLICL": 305,
     "GMFBS": 658,
