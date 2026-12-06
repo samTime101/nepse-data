@@ -1,0 +1,66 @@
+name: build-features
+
+on:
+  # Run after cleaned/data.csv changes, so features stay in sync with it.
+  workflow_run:
+    workflows: ["clean-data"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nepse-data-write
+  cancel-in-progress: false
+
+jobs:
+  features:
+    name: build-features
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-env
+
+      - name: Build feature dataset
+        working-directory: ./src
+        run: python buildFeatures.py
+
+      - name: Package feature dataset
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          gzip -1 -c cleaned/features.csv > cleaned/features.csv.gz
+          ls -lh cleaned/features.csv.gz
+
+      # features.csv is ~1.5 GB, which is larger than GitHub's 100 MB
+      # per-file limit. Publish it as a rolling release asset instead.
+      - name: Publish feature dataset
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view features-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create features-latest \
+              --repo "$GITHUB_REPOSITORY" \
+              --target main \
+              --title "NEPSE feature dataset" \
+              --notes "Rolling build of cleaned/features.csv from nepse-data. Download features.csv.gz and decompress it."
+          gh release upload features-latest cleaned/features.csv.gz \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Summary
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          {
+            echo "### NEPSE features"
+            echo
+            echo "- Rows: $(($(wc -l < cleaned/features.csv) - 1))"
+            echo "- Columns: $(head -n 1 cleaned/features.csv | awk -F, '{print NF}')"
+            echo "- Asset: [features.csv.gz](https://github.com/${{ github.repository }}/releases/download/features-latest/features.csv.gz)"
+          } >> "$GITHUB_STEP_SUMMARY"

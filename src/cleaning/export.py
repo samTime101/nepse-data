@@ -9,5 +9,8 @@ def _write_csv(df, output_path):
 def export_cleaned_data(df, output_dir):
     return _write_csv(df, Path(output_dir) / "data.csv")
 
+def export_feature_data(df, output_dir):
+    return _write_csv(df, Path(output_dir) / "features.csv")
+
 def export_rejected_data(df, output_dir, name):
     return _write_csv(df, Path(output_dir) / "rejected" / f"{name}.csv")

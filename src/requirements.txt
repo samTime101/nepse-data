@@ -1,5 +1,7 @@
 pandas==2.2.3
+numpy==2.1.3
 requests==2.34.2
 lxml==6.1.3
 beautifulsoup4==4.15.0
+nepse @ git+https://github.com/samTime101/NepseUnofficialApi.git
 black

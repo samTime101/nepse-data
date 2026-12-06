@@ -1,0 +1,1961 @@
+{
+  "ACEDBL": {
+    "sector": "Development Banks"
+  },
+  "ACLBSL": {
+    "sector": "Microfinance"
+  },
+  "ADBL": {
+    "sector": "Commercial Banks"
+  },
+  "ADBLB": {
+    "sector": "Commercial Banks"
+  },
+  "ADBLB86": {
+    "sector": "Commercial Banks"
+  },
+  "ADBLB87": {
+    "sector": "Commercial Banks"
+  },
+  "ADBLD83": {
+    "sector": "Commercial Banks"
+  },
+  "ADLB": {
+    "sector": "Microfinance"
+  },
+  "AEFL": {
+    "sector": "Finance"
+  },
+  "AFL": {
+    "sector": "Finance"
+  },
+  "AHL": {
+    "sector": "Hydro Power"
+  },
+  "AHPC": {
+    "sector": "Hydro Power"
+  },
+  "AIL": {
+    "sector": "Non Life Insurance"
+  },
+  "AKBSL": {
+    "sector": "Microfinance"
+  },
+  "AKJCL": {
+    "sector": "Hydro Power"
+  },
+  "AKPL": {
+    "sector": "Hydro Power"
+  },
+  "ALBSL": {
+    "sector": "Microfinance"
+  },
+  "ALDBL": {
+    "sector": "Development Banks"
+  },
+  "ALICL": {
+    "sector": "Life Insurance"
+  },
+  "AMFI": {
+    "sector": "Microfinance"
+  },
+  "ANLB": {
+    "sector": "Microfinance"
+  },
+  "APEX": {
+    "sector": "Development Banks"
+  },
+  "APHL": {
+    "sector": "Hydro Power"
+  },
+  "API": {
+    "sector": "Hydro Power"
+  },
+  "ARDBL": {
+    "sector": "Development Banks"
+  },
+  "AVU": {
+    "sector": "Manufacturing And Processing"
+  },
+  "AVYAN": {
+    "sector": "Microfinance"
+  },
+  "AXIS": {
+    "sector": "Development Banks"
+  },
+  "BANDIPUR": {
+    "sector": "Hotels And Tourism"
+  },
+  "BARUN": {
+    "sector": "Hydro Power"
+  },
+  "BBBL": {
+    "sector": "Development Banks"
+  },
+  "BBBLN": {
+    "sector": "Development Banks"
+  },
+  "BBC": {
+    "sector": "Tradings"
+  },
+  "BEDC": {
+    "sector": "Hydro Power"
+  },
+  "BENH": {
+    "sector": "Hydro Power"
+  },
+  "BFC": {
+    "sector": "Finance"
+  },
+  "BFCL": {
+    "sector": "Finance"
+  },
+  "BFIL": {
+    "sector": "Finance"
+  },
+  "BGDBL": {
+    "sector": "Development Banks"
+  },
+  "BGWT": {
+    "sector": "Hydro Power"
+  },
+  "BHBL": {
+    "sector": "Development Banks"
+  },
+  "BHCL": {
+    "sector": "Hydro Power"
+  },
+  "BHDC": {
+    "sector": "Hydro Power"
+  },
+  "BHL": {
+    "sector": "Hydro Power"
+  },
+  "BHPL": {
+    "sector": "Hydro Power"
+  },
+  "BJFL": {
+    "sector": "Finance"
+  },
+  "BJHL": {
+    "sector": "Hydro Power"
+  },
+  "BJM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "BLDBL": {
+    "sector": "Development Banks"
+  },
+  "BNHC": {
+    "sector": "Hydro Power"
+  },
+  "BNL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "BNT": {
+    "sector": "Manufacturing And Processing"
+  },
+  "BOAN": {
+    "sector": "Commercial Banks"
+  },
+  "BOKD2079": {
+    "sector": "Commercial Banks"
+  },
+  "BOKD86": {
+    "sector": "Commercial Banks"
+  },
+  "BOKD86KA": {
+    "sector": "Commercial Banks"
+  },
+  "BOKL": {
+    "sector": "Commercial Banks"
+  },
+  "BPCL": {
+    "sector": "Hydro Power"
+  },
+  "BPW": {
+    "sector": "Microfinance"
+  },
+  "BRTBL": {
+    "sector": "Development Banks"
+  },
+  "BSL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "BSM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "BUDBL": {
+    "sector": "Development Banks"
+  },
+  "BUNGAL": {
+    "sector": "Hydro Power"
+  },
+  "C30MF": {
+    "sector": "Commercial Banks"
+  },
+  "CBBL": {
+    "sector": "Microfinance"
+  },
+  "CBL": {
+    "sector": "Commercial Banks"
+  },
+  "CBLD88": {
+    "sector": "Commercial Banks"
+  },
+  "CCBD88": {
+    "sector": "Commercial Banks"
+  },
+  "CCBL": {
+    "sector": "Commercial Banks"
+  },
+  "CEDBL": {
+    "sector": "Development Banks"
+  },
+  "CEFL": {
+    "sector": "Finance"
+  },
+  "CFCL": {
+    "sector": "Finance"
+  },
+  "CFL": {
+    "sector": "Finance"
+  },
+  "CGH": {
+    "sector": "Hotels And Tourism"
+  },
+  "CHCL": {
+    "sector": "Hydro Power"
+  },
+  "CHDC": {
+    "sector": "Investment"
+  },
+  "CHL": {
+    "sector": "Hydro Power"
+  },
+  "CIT": {
+    "sector": "Investment"
+  },
+  "CITY": {
+    "sector": "Hotels And Tourism"
+  },
+  "CIVIC": {
+    "sector": "Development Banks"
+  },
+  "CIZBD86": {
+    "sector": "Commercial Banks"
+  },
+  "CIZBD90": {
+    "sector": "Commercial Banks"
+  },
+  "CKHL": {
+    "sector": "Hydro Power"
+  },
+  "CLI": {
+    "sector": "Life Insurance"
+  },
+  "CMB": {
+    "sector": "Finance"
+  },
+  "CMBF": {
+    "sector": "Finance"
+  },
+  "CMBSL": {
+    "sector": "Finance"
+  },
+  "CMF1": {
+    "sector": "Commercial Banks"
+  },
+  "CMF2": {
+    "sector": "Mutual Fund"
+  },
+  "CNDBL": {
+    "sector": "Development Banks"
+  },
+  "CORBL": {
+    "sector": "Development Banks"
+  },
+  "CREST": {
+    "sector": "Life Insurance"
+  },
+  "CSDBL": {
+    "sector": "Development Banks"
+  },
+  "CSY": {
+    "sector": "Commercial Banks"
+  },
+  "CTBNL": {
+    "sector": "Commercial Banks"
+  },
+  "CYCL": {
+    "sector": "Microfinance"
+  },
+  "CZBIL": {
+    "sector": "Commercial Banks"
+  },
+  "DBBL": {
+    "sector": "Development Banks"
+  },
+  "DDBL": {
+    "sector": "Microfinance"
+  },
+  "DHEL": {
+    "sector": "Hydro Power"
+  },
+  "DHPL": {
+    "sector": "Hydro Power"
+  },
+  "DLBS": {
+    "sector": "Microfinance"
+  },
+  "DOLTI": {
+    "sector": "Hydro Power"
+  },
+  "DORDI": {
+    "sector": "Hydro Power"
+  },
+  "EBL": {
+    "sector": "Commercial Banks"
+  },
+  "EBLCP": {
+    "sector": "Commercial Banks"
+  },
+  "EBLD2078": {
+    "sector": "Commercial Banks"
+  },
+  "EBLD85": {
+    "sector": "Commercial Banks"
+  },
+  "EBLD86": {
+    "sector": "Commercial Banks"
+  },
+  "EBLD91": {
+    "sector": "Commercial Banks"
+  },
+  "EBLEB89": {
+    "sector": "Commercial Banks"
+  },
+  "ECL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "EDBL": {
+    "sector": "Development Banks"
+  },
+  "EFL": {
+    "sector": "Finance"
+  },
+  "EHPL": {
+    "sector": "Hydro Power"
+  },
+  "EIC": {
+    "sector": "Non Life Insurance"
+  },
+  "EKBL": {
+    "sector": "Development Banks"
+  },
+  "ENL": {
+    "sector": "Investment"
+  },
+  "ESC": {
+    "sector": "Others"
+  },
+  "FFCL": {
+    "sector": "Finance"
+  },
+  "FHL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "FMDBL": {
+    "sector": "Microfinance"
+  },
+  "FOWAD": {
+    "sector": "Microfinance"
+  },
+  "GABL": {
+    "sector": "Development Banks"
+  },
+  "GBBD85": {
+    "sector": "Development Banks"
+  },
+  "GBBL": {
+    "sector": "Development Banks"
+  },
+  "GBD80_81": {
+    "sector": "Commercial Banks"
+  },
+  "GBILD84_85": {
+    "sector": "Commercial Banks"
+  },
+  "GBILD86_87": {
+    "sector": "Commercial Banks"
+  },
+  "GBIME": {
+    "sector": "Commercial Banks"
+  },
+  "GBIMESY2": {
+    "sector": "Commercial Banks"
+  },
+  "GBLBS": {
+    "sector": "Microfinance"
+  },
+  "GCIL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "GDBL": {
+    "sector": "Development Banks"
+  },
+  "GDBL1": {
+    "sector": "Development Banks"
+  },
+  "GDBNL": {
+    "sector": "Development Banks"
+  },
+  "GFCL": {
+    "sector": "Finance"
+  },
+  "GFLK": {
+    "sector": "Finance"
+  },
+  "GGBSL": {
+    "sector": "Microfinance"
+  },
+  "GHL": {
+    "sector": "Hydro Power"
+  },
+  "GIBF1": {
+    "sector": "Mutual Fund"
+  },
+  "GIC": {
+    "sector": "Non Life Insurance"
+  },
+  "GILB": {
+    "sector": "Microfinance"
+  },
+  "GIMES1": {
+    "sector": "Commercial Banks"
+  },
+  "GLBSL": {
+    "sector": "Microfinance"
+  },
+  "GLH": {
+    "sector": "Hydro Power"
+  },
+  "GLICL": {
+    "sector": "Life Insurance"
+  },
+  "GMFBS": {
+    "sector": "Microfinance"
+  },
+  "GMFIL": {
+    "sector": "Finance"
+  },
+  "GMLI": {
+    "sector": "Life Insurance"
+  },
+  "GRAND": {
+    "sector": "Commercial Banks"
+  },
+  "GRDBL": {
+    "sector": "Development Banks"
+  },
+  "GRU": {
+    "sector": "Manufacturing And Processing"
+  },
+  "GSDBL": {
+    "sector": "Development Banks"
+  },
+  "GSY": {
+    "sector": "Development Banks"
+  },
+  "GUFL": {
+    "sector": "Finance"
+  },
+  "GULMI": {
+    "sector": "Development Banks"
+  },
+  "GVL": {
+    "sector": "Hydro Power"
+  },
+  "GWFD83": {
+    "sector": "Finance"
+  },
+  "H8020": {
+    "sector": "Commercial Banks"
+  },
+  "HAMA": {
+    "sector": "Finance"
+  },
+  "HAMRO": {
+    "sector": "Development Banks"
+  },
+  "HATH": {
+    "sector": "Finance"
+  },
+  "HATHY": {
+    "sector": "Investment"
+  },
+  "HBL": {
+    "sector": "Commercial Banks"
+  },
+  "HBLD83": {
+    "sector": "Commercial Banks"
+  },
+  "HBLD86": {
+    "sector": "Commercial Banks"
+  },
+  "HBT": {
+    "sector": "Manufacturing And Processing"
+  },
+  "HDHPC": {
+    "sector": "Hydro Power"
+  },
+  "HDL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "HEI": {
+    "sector": "Non Life Insurance"
+  },
+  "HFIN": {
+    "sector": "Hotels And Tourism"
+  },
+  "HFL": {
+    "sector": "Finance"
+  },
+  "HHL": {
+    "sector": "Hydro Power"
+  },
+  "HIDCL": {
+    "sector": "Investment"
+  },
+  "HIMSTAR": {
+    "sector": "Hydro Power"
+  },
+  "HLBSL": {
+    "sector": "Microfinance"
+  },
+  "HLI": {
+    "sector": "Life Insurance"
+  },
+  "HLICF": {
+    "sector": "Life Insurance"
+  },
+  "HPPL": {
+    "sector": "Hydro Power"
+  },
+  "HRL": {
+    "sector": "Others"
+  },
+  "HTL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "HURJA": {
+    "sector": "Hydro Power"
+  },
+  "ICFC": {
+    "sector": "Finance"
+  },
+  "ICFCD83": {
+    "sector": "Finance"
+  },
+  "ICFCD88": {
+    "sector": "Finance"
+  },
+  "ICFCD89": {
+    "sector": "Finance"
+  },
+  "IDBL": {
+    "sector": "Development Banks"
+  },
+  "IFIL": {
+    "sector": "Finance"
+  },
+  "IGI": {
+    "sector": "Non Life Insurance"
+  },
+  "IHL": {
+    "sector": "Hydro Power"
+  },
+  "ILBS": {
+    "sector": "Microfinance"
+  },
+  "ILFC": {
+    "sector": "Finance"
+  },
+  "ILI": {
+    "sector": "Life Insurance"
+  },
+  "IMEFI": {
+    "sector": "Finance"
+  },
+  "INDB": {
+    "sector": "Development Banks"
+  },
+  "INDBL": {
+    "sector": "Development Banks"
+  },
+  "JALPA": {
+    "sector": "Microfinance"
+  },
+  "JBBD87": {
+    "sector": "Development Banks"
+  },
+  "JBBL": {
+    "sector": "Development Banks"
+  },
+  "JBLB": {
+    "sector": "Microfinance"
+  },
+  "JBNL": {
+    "sector": "Commercial Banks"
+  },
+  "JEFL": {
+    "sector": "Finance"
+  },
+  "JFL": {
+    "sector": "Finance"
+  },
+  "JHAPA": {
+    "sector": "Others"
+  },
+  "JHBL": {
+    "sector": "Development Banks"
+  },
+  "JLI": {
+    "sector": "Life Insurance"
+  },
+  "JOSHI": {
+    "sector": "Hydro Power"
+  },
+  "JSLBB": {
+    "sector": "Microfinance"
+  },
+  "JSM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "KADBL": {
+    "sector": "Development Banks"
+  },
+  "KAFIL": {
+    "sector": "Finance"
+  },
+  "KAHL": {
+    "sector": "Hydro Power"
+  },
+  "KBBL": {
+    "sector": "Development Banks"
+  },
+  "KBL": {
+    "sector": "Commercial Banks"
+  },
+  "KBLD86": {
+    "sector": "Commercial Banks"
+  },
+  "KBLD89": {
+    "sector": "Commercial Banks"
+  },
+  "KBLD90": {
+    "sector": "Commercial Banks"
+  },
+  "KBSH": {
+    "sector": "Hydro Power"
+  },
+  "KCDBL": {
+    "sector": "Development Banks"
+  },
+  "KDBL": {
+    "sector": "Development Banks"
+  },
+  "KDBY": {
+    "sector": "Commercial Banks"
+  },
+  "KDL": {
+    "sector": "Hotels And Tourism"
+  },
+  "KEBL": {
+    "sector": "Development Banks"
+  },
+  "KEF": {
+    "sector": "Commercial Banks"
+  },
+  "KHDBL": {
+    "sector": "Development Banks"
+  },
+  "KHPL": {
+    "sector": "Hydro Power"
+  },
+  "KKBL": {
+    "sector": "Development Banks"
+  },
+  "KKHC": {
+    "sector": "Hydro Power"
+  },
+  "KLBS": {
+    "sector": "Microfinance"
+  },
+  "KMCDB": {
+    "sector": "Microfinance"
+  },
+  "KNBL": {
+    "sector": "Development Banks"
+  },
+  "KPCL": {
+    "sector": "Hydro Power"
+  },
+  "KRBL": {
+    "sector": "Development Banks"
+  },
+  "KSBBL": {
+    "sector": "Development Banks"
+  },
+  "KSBBLD87": {
+    "sector": "Development Banks"
+  },
+  "KSBBLPNP": {
+    "sector": "Development Banks"
+  },
+  "KSY": {
+    "sector": "Commercial Banks"
+  },
+  "LBBL": {
+    "sector": "Development Banks"
+  },
+  "LBBLD89": {
+    "sector": "Development Banks"
+  },
+  "LBFIL": {
+    "sector": "Finance"
+  },
+  "LBLD86": {
+    "sector": "Commercial Banks"
+  },
+  "LBLD88": {
+    "sector": "Commercial Banks"
+  },
+  "LEC": {
+    "sector": "Hydro Power"
+  },
+  "LEMF": {
+    "sector": "Commercial Banks"
+  },
+  "LFC": {
+    "sector": "Finance"
+  },
+  "LFLC": {
+    "sector": "Finance"
+  },
+  "LGIL": {
+    "sector": "Non Life Insurance"
+  },
+  "LICN": {
+    "sector": "Life Insurance"
+  },
+  "LLBS": {
+    "sector": "Microfinance"
+  },
+  "LSD92": {
+    "sector": "Commercial Banks"
+  },
+  "LSH12": {
+    "sector": "Commercial Banks"
+  },
+  "LSL": {
+    "sector": "Commercial Banks"
+  },
+  "LUBL": {
+    "sector": "Commercial Banks"
+  },
+  "LUK": {
+    "sector": "Mutual Fund"
+  },
+  "LVF1": {
+    "sector": "Commercial Banks"
+  },
+  "LVF2": {
+    "sector": "Commercial Banks"
+  },
+  "MABEL": {
+    "sector": "Hydro Power"
+  },
+  "MAKAR": {
+    "sector": "Hydro Power"
+  },
+  "MANDU": {
+    "sector": "Hydro Power"
+  },
+  "MATRI": {
+    "sector": "Microfinance"
+  },
+  "MBBL": {
+    "sector": "Development Banks"
+  },
+  "MBJC": {
+    "sector": "Hydro Power"
+  },
+  "MBL": {
+    "sector": "Commercial Banks"
+  },
+  "MBLD2085": {
+    "sector": "Commercial Banks"
+  },
+  "MBLD87": {
+    "sector": "Commercial Banks"
+  },
+  "MBLEF": {
+    "sector": "Commercial Banks"
+  },
+  "MBLPNP": {
+    "sector": "Commercial Banks"
+  },
+  "MCHL": {
+    "sector": "Hydro Power"
+  },
+  "MDB": {
+    "sector": "Development Banks"
+  },
+  "MEGA": {
+    "sector": "Commercial Banks"
+  },
+  "MEHL": {
+    "sector": "Hydro Power"
+  },
+  "MEL": {
+    "sector": "Hydro Power"
+  },
+  "MEN": {
+    "sector": "Hydro Power"
+  },
+  "MEPDL": {
+    "sector": "Hydro Power"
+  },
+  "MERO": {
+    "sector": "Microfinance"
+  },
+  "METRO": {
+    "sector": "Development Banks"
+  },
+  "MFIL": {
+    "sector": "Finance"
+  },
+  "MFL": {
+    "sector": "Finance"
+  },
+  "MFLD85": {
+    "sector": "Finance"
+  },
+  "MGBL": {
+    "sector": "Development Banks"
+  },
+  "MHCL": {
+    "sector": "Hydro Power"
+  },
+  "MHL": {
+    "sector": "Hydro Power"
+  },
+  "MHNL": {
+    "sector": "Hydro Power"
+  },
+  "MIDBL": {
+    "sector": "Development Banks"
+  },
+  "MKCL": {
+    "sector": "Others"
+  },
+  "MKHC": {
+    "sector": "Hydro Power"
+  },
+  "MKHL": {
+    "sector": "Hydro Power"
+  },
+  "MKJC": {
+    "sector": "Hydro Power"
+  },
+  "MKLB": {
+    "sector": "Microfinance"
+  },
+  "MLBBL": {
+    "sector": "Microfinance"
+  },
+  "MLBL": {
+    "sector": "Development Banks"
+  },
+  "MLBL1": {
+    "sector": "Development Banks"
+  },
+  "MLBLD89": {
+    "sector": "Development Banks"
+  },
+  "MLBS": {
+    "sector": "Microfinance"
+  },
+  "MLBSL": {
+    "sector": "Microfinance"
+  },
+  "MMDBL": {
+    "sector": "Development Banks"
+  },
+  "MMF1": {
+    "sector": "Commercial Banks"
+  },
+  "MMFDB": {
+    "sector": "Microfinance"
+  },
+  "MMKJL": {
+    "sector": "Hydro Power"
+  },
+  "MNBBL": {
+    "sector": "Development Banks"
+  },
+  "MND84_85": {
+    "sector": "Development Banks"
+  },
+  "MNMF1": {
+    "sector": "Development Banks"
+  },
+  "MNMF2": {
+    "sector": "Development Banks"
+  },
+  "MPFL": {
+    "sector": "Finance"
+  },
+  "MSBBL": {
+    "sector": "Development Banks"
+  },
+  "MSHL": {
+    "sector": "Hydro Power"
+  },
+  "MSLB": {
+    "sector": "Microfinance"
+  },
+  "MSM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "MSMBS": {
+    "sector": "Microfinance"
+  },
+  "MTBL": {
+    "sector": "Development Banks"
+  },
+  "NABB": {
+    "sector": "Finance"
+  },
+  "NABBC": {
+    "sector": "Development Banks"
+  },
+  "NABIL": {
+    "sector": "Commercial Banks"
+  },
+  "NABILD2089": {
+    "sector": "Commercial Banks"
+  },
+  "NABILD87": {
+    "sector": "Commercial Banks"
+  },
+  "NABILPNP": {
+    "sector": "Commercial Banks"
+  },
+  "NADEP": {
+    "sector": "Microfinance"
+  },
+  "NAGRO": {
+    "sector": "Microfinance"
+  },
+  "NBB": {
+    "sector": "Commercial Banks"
+  },
+  "NBBD2085": {
+    "sector": "Commercial Banks"
+  },
+  "NBBL": {
+    "sector": "Microfinance"
+  },
+  "NBBU": {
+    "sector": "Manufacturing And Processing"
+  },
+  "NBCK": {
+    "sector": "Tradings"
+  },
+  "NBF1": {
+    "sector": "Commercial Banks"
+  },
+  "NBF2": {
+    "sector": "Commercial Banks"
+  },
+  "NBF3": {
+    "sector": "Commercial Banks"
+  },
+  "NBFL": {
+    "sector": "Finance"
+  },
+  "NBL": {
+    "sector": "Commercial Banks"
+  },
+  "NBLD82": {
+    "sector": "Commercial Banks"
+  },
+  "NBLD85": {
+    "sector": "Commercial Banks"
+  },
+  "NBLD87": {
+    "sector": "Commercial Banks"
+  },
+  "NBSL": {
+    "sector": "Finance"
+  },
+  "NCCB": {
+    "sector": "Commercial Banks"
+  },
+  "NCCD86": {
+    "sector": "Commercial Banks"
+  },
+  "NCDB": {
+    "sector": "Development Banks"
+  },
+  "NCDBL": {
+    "sector": "Development Banks"
+  },
+  "NCM": {
+    "sector": "Finance"
+  },
+  "NCMMF": {
+    "sector": "Finance"
+  },
+  "NDB": {
+    "sector": "Development Banks"
+  },
+  "NDFL": {
+    "sector": "Finance"
+  },
+  "NEF": {
+    "sector": "Commercial Banks"
+  },
+  "NEFL": {
+    "sector": "Finance"
+  },
+  "NESDO": {
+    "sector": "Microfinance"
+  },
+  "NFD": {
+    "sector": "Others"
+  },
+  "NFL": {
+    "sector": "Finance"
+  },
+  "NFS": {
+    "sector": "Finance"
+  },
+  "NGBL": {
+    "sector": "Development Banks"
+  },
+  "NGPL": {
+    "sector": "Hydro Power"
+  },
+  "NHDL": {
+    "sector": "Hydro Power"
+  },
+  "NHMF": {
+    "sector": "Finance"
+  },
+  "NHPC": {
+    "sector": "Hydro Power"
+  },
+  "NIBD2082": {
+    "sector": "Commercial Banks"
+  },
+  "NIBD84": {
+    "sector": "Commercial Banks"
+  },
+  "NIBLGF": {
+    "sector": "Mutual Fund"
+  },
+  "NIBLPF": {
+    "sector": "Commercial Banks"
+  },
+  "NIBLSTF": {
+    "sector": "Commercial Banks"
+  },
+  "NIBSF1": {
+    "sector": "Commercial Banks"
+  },
+  "NIBSF2": {
+    "sector": "Commercial Banks"
+  },
+  "NICA": {
+    "sector": "Commercial Banks"
+  },
+  "NICAD2091": {
+    "sector": "Commercial Banks"
+  },
+  "NICAD8182": {
+    "sector": "Commercial Banks"
+  },
+  "NICAD8283": {
+    "sector": "Commercial Banks"
+  },
+  "NICAD85_86": {
+    "sector": "Commercial Banks"
+  },
+  "NICBF": {
+    "sector": "Mutual Fund"
+  },
+  "NICD83_84": {
+    "sector": "Commercial Banks"
+  },
+  "NICD88": {
+    "sector": "Commercial Banks"
+  },
+  "NICEF": {
+    "sector": "Commercial Banks"
+  },
+  "NICFC": {
+    "sector": "Commercial Banks"
+  },
+  "NICGF": {
+    "sector": "Commercial Banks"
+  },
+  "NICGF2": {
+    "sector": "Commercial Banks"
+  },
+  "NICL": {
+    "sector": "Non Life Insurance"
+  },
+  "NICLBSL": {
+    "sector": "Microfinance"
+  },
+  "NICSF": {
+    "sector": "Mutual Fund"
+  },
+  "NIDC": {
+    "sector": "Development Banks"
+  },
+  "NIFRA": {
+    "sector": "Investment"
+  },
+  "NIFRAGED": {
+    "sector": "Investment"
+  },
+  "NIFRAUR85_86": {
+    "sector": "Investment"
+  },
+  "NIL": {
+    "sector": "Non Life Insurance"
+  },
+  "NIMB": {
+    "sector": "Commercial Banks"
+  },
+  "NIMBD90": {
+    "sector": "Commercial Banks"
+  },
+  "NKU": {
+    "sector": "Manufacturing And Processing"
+  },
+  "NLG": {
+    "sector": "Non Life Insurance"
+  },
+  "NLIC": {
+    "sector": "Life Insurance"
+  },
+  "NLICL": {
+    "sector": "Life Insurance"
+  },
+  "NLO": {
+    "sector": "Manufacturing And Processing"
+  },
+  "NMB": {
+    "sector": "Commercial Banks"
+  },
+  "NMB50": {
+    "sector": "Mutual Fund"
+  },
+  "NMBD2085": {
+    "sector": "Commercial Banks"
+  },
+  "NMBD87_88": {
+    "sector": "Commercial Banks"
+  },
+  "NMBD89_90": {
+    "sector": "Commercial Banks"
+  },
+  "NMBEB92_93": {
+    "sector": "Commercial Banks"
+  },
+  "NMBHF1": {
+    "sector": "Commercial Banks"
+  },
+  "NMBHF2": {
+    "sector": "Commercial Banks"
+  },
+  "NMBMF": {
+    "sector": "Microfinance"
+  },
+  "NMBPNP": {
+    "sector": "Commercial Banks"
+  },
+  "NMBSF1": {
+    "sector": "Commercial Banks"
+  },
+  "NMBUR93_94": {
+    "sector": "Commercial Banks"
+  },
+  "NMFBS": {
+    "sector": "Microfinance"
+  },
+  "NMIC": {
+    "sector": "Non Life Insurance"
+  },
+  "NMLBBL": {
+    "sector": "Microfinance"
+  },
+  "NNFC": {
+    "sector": "Finance"
+  },
+  "NRIC": {
+    "sector": "Others"
+  },
+  "NRM": {
+    "sector": "Others"
+  },
+  "NRN": {
+    "sector": "Investment"
+  },
+  "NSIF2": {
+    "sector": "Mutual Fund"
+  },
+  "NSLB": {
+    "sector": "Microfinance"
+  },
+  "NSLMB": {
+    "sector": "Finance"
+  },
+  "NSM": {
+    "sector": "Finance"
+  },
+  "NSY": {
+    "sector": "Life Insurance"
+  },
+  "NTC": {
+    "sector": "Others"
+  },
+  "NTL": {
+    "sector": "Tradings"
+  },
+  "NUBL": {
+    "sector": "Microfinance"
+  },
+  "NVG": {
+    "sector": "Manufacturing And Processing"
+  },
+  "NWC": {
+    "sector": "Tradings"
+  },
+  "NWCL": {
+    "sector": "Others"
+  },
+  "NYADI": {
+    "sector": "Hydro Power"
+  },
+  "ODBL": {
+    "sector": "Development Banks"
+  },
+  "OFL": {
+    "sector": "Finance"
+  },
+  "OHL": {
+    "sector": "Hotels And Tourism"
+  },
+  "OMPL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "PADBL": {
+    "sector": "Development Banks"
+  },
+  "PBD84": {
+    "sector": "Commercial Banks"
+  },
+  "PBD85": {
+    "sector": "Commercial Banks"
+  },
+  "PBD88": {
+    "sector": "Commercial Banks"
+  },
+  "PBD93": {
+    "sector": "Commercial Banks"
+  },
+  "PBLD84": {
+    "sector": "Commercial Banks"
+  },
+  "PBLD86": {
+    "sector": "Commercial Banks"
+  },
+  "PBLD87": {
+    "sector": "Commercial Banks"
+  },
+  "PBSL": {
+    "sector": "Development Banks"
+  },
+  "PCBL": {
+    "sector": "Commercial Banks"
+  },
+  "PCIL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "PDB": {
+    "sector": "Development Banks"
+  },
+  "PDBL": {
+    "sector": "Development Banks"
+  },
+  "PFC": {
+    "sector": "Finance"
+  },
+  "PFCL": {
+    "sector": "Finance"
+  },
+  "PFCLL": {
+    "sector": "Finance"
+  },
+  "PFIL": {
+    "sector": "Finance"
+  },
+  "PFL": {
+    "sector": "Finance"
+  },
+  "PFLBS": {
+    "sector": "Finance"
+  },
+  "PGBL": {
+    "sector": "Development Banks"
+  },
+  "PHCL": {
+    "sector": "Hydro Power"
+  },
+  "PICL": {
+    "sector": "Non Life Insurance"
+  },
+  "PMHPL": {
+    "sector": "Hydro Power"
+  },
+  "PMLI": {
+    "sector": "Life Insurance"
+  },
+  "PPCL": {
+    "sector": "Hydro Power"
+  },
+  "PPL": {
+    "sector": "Hydro Power"
+  },
+  "PRBBL": {
+    "sector": "Development Banks"
+  },
+  "PRBL": {
+    "sector": "Development Banks"
+  },
+  "PRDBL": {
+    "sector": "Development Banks"
+  },
+  "PRIN": {
+    "sector": "Non Life Insurance"
+  },
+  "PROFL": {
+    "sector": "Finance"
+  },
+  "PRSF": {
+    "sector": "Mutual Fund"
+  },
+  "PRVU": {
+    "sector": "Commercial Banks"
+  },
+  "PSF": {
+    "sector": "Commercial Banks"
+  },
+  "PURBL": {
+    "sector": "Development Banks"
+  },
+  "PURE": {
+    "sector": "Others"
+  },
+  "RADHI": {
+    "sector": "Hydro Power"
+  },
+  "RARA": {
+    "sector": "Development Banks"
+  },
+  "RAWA": {
+    "sector": "Hydro Power"
+  },
+  "RBBBL": {
+    "sector": "Development Banks"
+  },
+  "RBBD2088": {
+    "sector": "Commercial Banks"
+  },
+  "RBBD83": {
+    "sector": "Commercial Banks"
+  },
+  "RBBD89": {
+    "sector": "Commercial Banks"
+  },
+  "RBBF40": {
+    "sector": "Mutual Fund"
+  },
+  "RBCL": {
+    "sector": "Non Life Insurance"
+  },
+  "RBSL": {
+    "sector": "Development Banks"
+  },
+  "RDBL": {
+    "sector": "Development Banks"
+  },
+  "REDBL": {
+    "sector": "Development Banks"
+  },
+  "RFPL": {
+    "sector": "Hydro Power"
+  },
+  "RHGCL": {
+    "sector": "Hydro Power"
+  },
+  "RHPL": {
+    "sector": "Hydro Power"
+  },
+  "RIDI": {
+    "sector": "Hydro Power"
+  },
+  "RJM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "RLEL": {
+    "sector": "Hydro Power"
+  },
+  "RLFL": {
+    "sector": "Finance"
+  },
+  "RLI": {
+    "sector": "Life Insurance"
+  },
+  "RMDC": {
+    "sector": "Microfinance"
+  },
+  "RMF1": {
+    "sector": "Mutual Fund"
+  },
+  "RMF2": {
+    "sector": "Mutual Fund"
+  },
+  "RNLI": {
+    "sector": "Life Insurance"
+  },
+  "RRHP": {
+    "sector": "Hydro Power"
+  },
+  "RSDC": {
+    "sector": "Microfinance"
+  },
+  "RSML": {
+    "sector": "Manufacturing And Processing"
+  },
+  "RSY": {
+    "sector": "Life Insurance"
+  },
+  "RSY2": {
+    "sector": "Life Insurance"
+  },
+  "RULB": {
+    "sector": "Microfinance"
+  },
+  "RURU": {
+    "sector": "Hydro Power"
+  },
+  "SABBL": {
+    "sector": "Development Banks"
+  },
+  "SABSL": {
+    "sector": "Microfinance"
+  },
+  "SADBL": {
+    "sector": "Development Banks"
+  },
+  "SAEF": {
+    "sector": "Commercial Banks"
+  },
+  "SAEF2": {
+    "sector": "Commercial Banks"
+  },
+  "SAFL": {
+    "sector": "Finance"
+  },
+  "SAGAR": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SAGF": {
+    "sector": "Mutual Fund"
+  },
+  "SAHAS": {
+    "sector": "Hydro Power"
+  },
+  "SAIL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SAJHA": {
+    "sector": "Development Banks"
+  },
+  "SALICO": {
+    "sector": "Non Life Insurance"
+  },
+  "SAMAJ": {
+    "sector": "Microfinance"
+  },
+  "SAND2085": {
+    "sector": "Commercial Banks"
+  },
+  "SANIMA": {
+    "sector": "Commercial Banks"
+  },
+  "SANIMAPNP": {
+    "sector": "Commercial Banks"
+  },
+  "SANVI": {
+    "sector": "Hydro Power"
+  },
+  "SAPDBL": {
+    "sector": "Development Banks"
+  },
+  "SAPIL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SARBTM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SBBLJ": {
+    "sector": "Development Banks"
+  },
+  "SBCF": {
+    "sector": "Commercial Banks"
+  },
+  "SBD87": {
+    "sector": "Commercial Banks"
+  },
+  "SBD89": {
+    "sector": "Commercial Banks"
+  },
+  "SBI": {
+    "sector": "Commercial Banks"
+  },
+  "SBIBD86": {
+    "sector": "Commercial Banks"
+  },
+  "SBID2090": {
+    "sector": "Commercial Banks"
+  },
+  "SBID83": {
+    "sector": "Commercial Banks"
+  },
+  "SBID89": {
+    "sector": "Commercial Banks"
+  },
+  "SBL": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD2082": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD2091": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD78": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD83": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD84": {
+    "sector": "Commercial Banks"
+  },
+  "SBLD89": {
+    "sector": "Commercial Banks"
+  },
+  "SBLPNP": {
+    "sector": "Commercial Banks"
+  },
+  "SBPP": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SBSL": {
+    "sector": "Finance"
+  },
+  "SCB": {
+    "sector": "Commercial Banks"
+  },
+  "SCBD": {
+    "sector": "Commercial Banks"
+  },
+  "SDBD87": {
+    "sector": "Development Banks"
+  },
+  "SDBL": {
+    "sector": "Development Banks"
+  },
+  "SDESI": {
+    "sector": "Microfinance"
+  },
+  "SDFL": {
+    "sector": "Finance"
+  },
+  "SEF": {
+    "sector": "Commercial Banks"
+  },
+  "SEF2": {
+    "sector": "Commercial Banks"
+  },
+  "SEOS": {
+    "sector": "Commercial Banks"
+  },
+  "SETI": {
+    "sector": "Finance"
+  },
+  "SEWA": {
+    "sector": "Development Banks"
+  },
+  "SFC": {
+    "sector": "Finance"
+  },
+  "SFCL": {
+    "sector": "Finance"
+  },
+  "SFEF": {
+    "sector": "Commercial Banks"
+  },
+  "SFFIL": {
+    "sector": "Finance"
+  },
+  "SFL": {
+    "sector": "Finance"
+  },
+  "SFMF": {
+    "sector": "Commercial Banks"
+  },
+  "SGHC": {
+    "sector": "Hydro Power"
+  },
+  "SGHL": {
+    "sector": "Hydro Power"
+  },
+  "SGIC": {
+    "sector": "Non Life Insurance"
+  },
+  "SHBL": {
+    "sector": "Development Banks"
+  },
+  "SHEL": {
+    "sector": "Hydro Power"
+  },
+  "SHINE": {
+    "sector": "Development Banks"
+  },
+  "SHINED": {
+    "sector": "Development Banks"
+  },
+  "SHIVM": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SHL": {
+    "sector": "Hotels And Tourism"
+  },
+  "SHLB": {
+    "sector": "Microfinance"
+  },
+  "SHPC": {
+    "sector": "Hydro Power"
+  },
+  "SICL": {
+    "sector": "Non Life Insurance"
+  },
+  "SIFC": {
+    "sector": "Finance"
+  },
+  "SIGS1": {
+    "sector": "Commercial Banks"
+  },
+  "SIGS2": {
+    "sector": "Commercial Banks"
+  },
+  "SIGS3": {
+    "sector": "Commercial Banks"
+  },
+  "SIKLES": {
+    "sector": "Hydro Power"
+  },
+  "SIL": {
+    "sector": "Non Life Insurance"
+  },
+  "SINDU": {
+    "sector": "Development Banks"
+  },
+  "SIPD": {
+    "sector": "Hydro Power"
+  },
+  "SJCL": {
+    "sector": "Hydro Power"
+  },
+  "SJLIC": {
+    "sector": "Life Insurance"
+  },
+  "SKBBL": {
+    "sector": "Microfinance"
+  },
+  "SKDBL": {
+    "sector": "Development Banks"
+  },
+  "SKHEL": {
+    "sector": "Hydro Power"
+  },
+  "SKHL": {
+    "sector": "Hydro Power"
+  },
+  "SLBBL": {
+    "sector": "Microfinance"
+  },
+  "SLBS": {
+    "sector": "Microfinance"
+  },
+  "SLBSL": {
+    "sector": "Microfinance"
+  },
+  "SLCF": {
+    "sector": "Commercial Banks"
+  },
+  "SLFL": {
+    "sector": "Finance"
+  },
+  "SMATA": {
+    "sector": "Microfinance"
+  },
+  "SMB": {
+    "sector": "Microfinance"
+  },
+  "SMF": {
+    "sector": "Finance"
+  },
+  "SMFBS": {
+    "sector": "Microfinance"
+  },
+  "SMFDB": {
+    "sector": "Microfinance"
+  },
+  "SMH": {
+    "sector": "Hydro Power"
+  },
+  "SMHL": {
+    "sector": "Hydro Power"
+  },
+  "SMJC": {
+    "sector": "Hydro Power"
+  },
+  "SMPDA": {
+    "sector": "Microfinance"
+  },
+  "SNLI": {
+    "sector": "Life Insurance"
+  },
+  "SNORL": {
+    "sector": "Hydro Power"
+  },
+  "SODBL": {
+    "sector": "Development Banks"
+  },
+  "SOHL": {
+    "sector": "Hydro Power"
+  },
+  "SONA": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SOPL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SPARS": {
+    "sector": "Microfinance"
+  },
+  "SPC": {
+    "sector": "Hydro Power"
+  },
+  "SPDL": {
+    "sector": "Hydro Power"
+  },
+  "SPHL": {
+    "sector": "Hydro Power"
+  },
+  "SPIL": {
+    "sector": "Non Life Insurance"
+  },
+  "SPL": {
+    "sector": "Hydro Power"
+  },
+  "SRBL": {
+    "sector": "Commercial Banks"
+  },
+  "SRBLD83": {
+    "sector": "Commercial Banks"
+  },
+  "SRD80": {
+    "sector": "Commercial Banks"
+  },
+  "SRLI": {
+    "sector": "Life Insurance"
+  },
+  "SRS": {
+    "sector": "Manufacturing And Processing"
+  },
+  "SSHL": {
+    "sector": "Hydro Power"
+  },
+  "STC": {
+    "sector": "Tradings"
+  },
+  "STFL": {
+    "sector": "Finance"
+  },
+  "SUBBL": {
+    "sector": "Development Banks"
+  },
+  "SUPRME": {
+    "sector": "Development Banks"
+  },
+  "SWASTIK": {
+    "sector": "Microfinance"
+  },
+  "SWBBL": {
+    "sector": "Microfinance"
+  },
+  "SWMF": {
+    "sector": "Microfinance"
+  },
+  "SYFL": {
+    "sector": "Finance"
+  },
+  "SYPNL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "TAMOR": {
+    "sector": "Hydro Power"
+  },
+  "TBBL": {
+    "sector": "Development Banks"
+  },
+  "TDBL": {
+    "sector": "Development Banks"
+  },
+  "TMDBL": {
+    "sector": "Development Banks"
+  },
+  "TNBL": {
+    "sector": "Development Banks"
+  },
+  "TPC": {
+    "sector": "Hydro Power"
+  },
+  "TPKHL": {
+    "sector": "Hydro Power"
+  },
+  "TRH": {
+    "sector": "Hotels And Tourism"
+  },
+  "TRHPR": {
+    "sector": "Hotels And Tourism"
+  },
+  "TSHL": {
+    "sector": "Hydro Power"
+  },
+  "TTL": {
+    "sector": "Others"
+  },
+  "TVCL": {
+    "sector": "Hydro Power"
+  },
+  "UAIL": {
+    "sector": "Non Life Insurance"
+  },
+  "UBBL": {
+    "sector": "Development Banks"
+  },
+  "UFCL": {
+    "sector": "Finance"
+  },
+  "UFIL": {
+    "sector": "Finance"
+  },
+  "UFL": {
+    "sector": "Finance"
+  },
+  "UFLK": {
+    "sector": "Finance"
+  },
+  "UHEWA": {
+    "sector": "Hydro Power"
+  },
+  "ULBSL": {
+    "sector": "Microfinance"
+  },
+  "ULHC": {
+    "sector": "Hydro Power"
+  },
+  "ULI": {
+    "sector": "Life Insurance"
+  },
+  "UMHL": {
+    "sector": "Hydro Power"
+  },
+  "UMRH": {
+    "sector": "Hydro Power"
+  },
+  "UNHPL": {
+    "sector": "Hydro Power"
+  },
+  "UNL": {
+    "sector": "Manufacturing And Processing"
+  },
+  "UNLB": {
+    "sector": "Microfinance"
+  },
+  "UPCL": {
+    "sector": "Hydro Power"
+  },
+  "UPPER": {
+    "sector": "Hydro Power"
+  },
+  "USHEC": {
+    "sector": "Hydro Power"
+  },
+  "USHL": {
+    "sector": "Hydro Power"
+  },
+  "USLB": {
+    "sector": "Microfinance"
+  },
+  "VFL": {
+    "sector": "Finance"
+  },
+  "VLBS": {
+    "sector": "Microfinance"
+  },
+  "VLUCL": {
+    "sector": "Hydro Power"
+  },
+  "WDBL": {
+    "sector": "Development Banks"
+  },
+  "WNLB": {
+    "sector": "Microfinance"
+  },
+  "YFL": {
+    "sector": "Finance"
+  },
+  "YHL": {
+    "sector": "Hotels And Tourism"
+  },
+  "YMHL": {
+    "sector": "Hydro Power"
+  },
+  "ZFL": {
+    "sector": "Finance"
+  }
+}

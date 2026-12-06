@@ -10,7 +10,7 @@ runs:
       run: |
         git config --local user.email "sam101-nepse-bot@users.noreply.github.com"
         git config --local user.name "Samip's NEPSE BOT"
-        git add -- data src/constants/companyIdMap.py
+        git add -- data src/constants/companyIdMap.py src/features/stockmap.json
         if git diff --staged --quiet; then
           echo "No data changes to commit."
           exit 0

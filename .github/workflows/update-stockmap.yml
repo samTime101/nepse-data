@@ -1,0 +1,30 @@
+name: update-stockmap
+
+on:
+  schedule:
+    # 18:30 NPT (12:45 UTC), Monday-Friday.
+    - cron: "45 12 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nepse-data-write
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: update-stockmap
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-env
+
+      - name: Update stock map
+        working-directory: ./src
+        run: python features/stockmap.py
+
+      - uses: ./.github/actions/commit-data

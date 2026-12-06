@@ -16,9 +16,10 @@ Historical and current daily OHLCV data for companies listed on the Nepal Stock 
 | --- | --- |
 | `data/company-wise/` | One CSV per symbol, sorted oldest to newest |
 | `cleaned/` | Combined cleaned dataset plus rejected-row reports |
-| `src/` | Scrapers and shared helpers |
+| `src/` | Scrapers, feature builder, and shared helpers |
+| `src/features/` | NEPSE feature definitions, indicators, and sector map |
 | `src/constants/companyIdMap.py` | Generated symbol → sharesansar company ID map |
-| `.github/workflows/` | Discovery, backfill, and daily update automation |
+| `.github/workflows/` | Discovery, backfill, daily update, cleaning, feature-build, and stock-map automation |
 | `.github/actions/` | Composite actions shared by the workflows |
 
 The dataset currently covers **399 symbols** and contains **over 520,000 daily rows**, with history going back to **1995-07-20**.
@@ -53,6 +54,31 @@ Run it locally from the repo root:
 
 ```bash
 python src/cleanData.py
+```
+
+## Feature data
+
+`src/buildFeatures.py` builds the same 169-feature NEPSE dataset used by
+[`nepse-ml`](https://github.com/samTime101/nepse-ml) from the cleaned data:
+
+```bash
+python src/buildFeatures.py
+```
+
+It reads `cleaned/data.csv` and writes `cleaned/features.csv` (179 columns
+including the raw OHLC columns and `symbol`). The feature code and sector map
+live in `src/features/`.
+
+`cleaned/features.csv` is about 1.5 GB, which is larger than GitHub's 100 MB
+per-file limit, so it is intentionally ignored by Git. The `build-features`
+workflow builds it after every successful clean and publishes a gzip copy to
+the rolling [`features-latest`](https://github.com/samTime101/nepse-data/releases/tag/features-latest)
+release:
+
+```bash
+curl -L -o features.csv.gz \
+  https://github.com/samTime101/nepse-data/releases/download/features-latest/features.csv.gz
+gunzip features.csv.gz
 ```
 
 ## Running the scrapers locally
@@ -94,14 +120,16 @@ All scheduled runs are **Monday to Friday**, in Nepal Time (UTC+05:45).
 
 | Workflow | When | Purpose |
 | --- | --- | --- |
+| `update-stockmap.yml` | 18:30 NPT | Refresh `src/features/stockmap.json` from the live NEPSE company list |
 | `discover-companies.yml` | 18:45 NPT | Refresh the symbol map and commit changes to `companyIdMap.py` |
 | `backfill-companies.yml` | After discovery finishes, plus a 19:45 NPT retry | Fetch full history for newly discovered symbols |
 | `update-daily-data.yml` | 19:15, 20:15, 21:15, 22:15, 23:15 NPT | Append the latest session's prices to existing CSVs |
 | `clean-data.yml` | After daily updates and backfills | Build `cleaned/data.csv` and rejected-row reports |
+| `build-features.yml` | After cleaning finishes | Build `cleaned/features.csv` and publish `features.csv.gz` to the `features-latest` release |
 
-`backfill-companies.yml` is connected to `discover-companies.yml` with a `workflow_run` trigger. All three workflows share the `nepse-data-write` concurrency group so they cannot push over each other, and each commits only when something actually changed.
+`backfill-companies.yml` is connected to `discover-companies.yml` with a `workflow_run` trigger. `build-features.yml` is connected to `clean-data.yml` the same way. All workflows share the `nepse-data-write` concurrency group so they cannot push over each other, and each commits only when something actually changed.
 
-Each workflow can also be started manually from the **Actions** tab (`workflow_dispatch`).
+Each workflow can also be started manually from the **Actions** tab (`workflow_dispatch`). See [`docs/cron-job.org.md`](docs/cron-job.org.md) for optional cron-job.org triggers.
 
 ## Credits
 

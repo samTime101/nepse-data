@@ -51,7 +51,14 @@ Adding new companies is now largely automatic: run `discoverCompanies.py` to ref
 
 ## Automation
 
-`.github/workflows/schedule-updater.yml` runs `dailyDataScrapper.py` five times per day (Sun–Fri, Nepal time), commits any changed CSVs as "Update data", and pushes to `main`. The repeated runs are intentional retries in case an earlier run misses the daily data. The repo's commit history is overwhelmingly these automated "Update data" commits.
+`.github/workflows/update-daily-data.yml` runs `dailyDataScrapper.py` five times per day (Mon–Fri, Nepal time), commits any changed CSVs as "Update data", and pushes to `main`. The repeated runs are intentional retries in case an earlier run misses the daily data. The repo's commit history is overwhelmingly these automated "Update data" commits.
+
+`clean-data.yml` rebuilds `cleaned/data.csv`, then `build-features.yml` builds
+`cleaned/features.csv` and publishes it as `features.csv.gz` to the rolling
+`features-latest` release. The feature source lives in `src/features/` and is
+built by `src/buildFeatures.py`. `update-stockmap.yml` refreshes
+`src/features/stockmap.json`; that file is committed with the data by the
+shared `commit-data` action.
 
 ## Gotchas
 

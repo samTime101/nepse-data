@@ -2,3 +2,5 @@ src/venv
 .DS_Store
 __pycache__/
 *.pyc
+cleaned/features.csv
+cleaned/features.csv.gz
