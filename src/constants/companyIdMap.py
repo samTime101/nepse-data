@@ -267,6 +267,7 @@ companyIdMap = {
     "NMB50": 901,
     "NMBD2085": 878,
     "NMBD87/88": 1097,
+    "NMBD89/90": 1232,
     "NMBHF2": 1178,
     "NMBMF": 506,
     "NMBUR93/94": 1120,
