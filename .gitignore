@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 cleaned/features.csv
 cleaned/features.csv.gz
+models/

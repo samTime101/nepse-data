@@ -4,4 +4,7 @@ requests==2.34.2
 lxml==6.1.3
 beautifulsoup4==4.15.0
 nepse @ git+https://github.com/samTime101/NepseUnofficialApi.git
+lightgbm>=4.5
+scikit-learn>=1.5
+joblib>=1.4
 black

@@ -81,6 +81,32 @@ curl -L -o features.csv.gz \
 gunzip features.csv.gz
 ```
 
+## Model (LambdaRank, 1-day)
+
+`src/trainRanker.py` trains a LightGBM LambdaRank model on the 169 features in
+`cleaned/features.csv` (next-day return as a per-date percentile relevance
+label, 70/15/15 chronological split) and saves `models/lambdarank_1d.pkl`.
+`src/testRanker.py` evaluates it held-out (IC, NDCG@5, top-5 return), prints
+the top 5 for the latest date, and writes `models/output/metrics.json` and
+`models/output/predictions.csv`. Run both from `src/`:
+
+```bash
+python trainRanker.py
+python testRanker.py            # add --date YYYY-MM-DD to check a past date
+```
+
+The `train-model` workflow retrains daily right after `build-features`
+publishes a new feature dataset, and publishes the model, metrics, and latest
+predictions to the rolling
+[`model-latest`](https://github.com/samTime101/nepse-data/releases/tag/model-latest)
+release (like `features-latest`, the pickle is kept out of git):
+
+```bash
+curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-latest/lambdarank_1d.pkl
+curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-latest/predictions.csv
+curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-latest/metrics.json
+```
+
 ## Running the scrapers locally
 
 The scrapers target Python 3.12, which is what the GitHub Actions workflows use.
@@ -126,8 +152,9 @@ All scheduled runs are **Monday to Friday**, in Nepal Time (UTC+05:45).
 | `update-daily-data.yml` | 19:15, 20:15, 21:15, 22:15, 23:15 NPT | Append the latest session's prices to existing CSVs |
 | `clean-data.yml` | After daily updates and backfills | Build `cleaned/data.csv` and rejected-row reports |
 | `build-features.yml` | After cleaning finishes | Build `cleaned/features.csv` and publish `features.csv.gz` to the `features-latest` release |
+| `train-model.yml` | After the feature build finishes | Download `features.csv.gz`, retrain the LambdaRank model, evaluate/predict, and publish assets to the `model-latest` release |
 
-`backfill-companies.yml` is connected to `discover-companies.yml` with a `workflow_run` trigger. `build-features.yml` is connected to `clean-data.yml` the same way. All workflows share the `nepse-data-write` concurrency group so they cannot push over each other, and each commits only when something actually changed.
+`backfill-companies.yml` is connected to `discover-companies.yml` with a `workflow_run` trigger. `build-features.yml` is connected to `clean-data.yml` the same way, and `train-model.yml` is connected to `build-features.yml`. All workflows share the `nepse-data-write` concurrency group so they cannot push over each other, and each commits only when something actually changed.
 
 Each workflow can also be started manually from the **Actions** tab (`workflow_dispatch`). See [`docs/cron-job.org.md`](docs/cron-job.org.md) for optional cron-job.org triggers.
 

@@ -60,6 +60,13 @@ built by `src/buildFeatures.py`. `update-stockmap.yml` refreshes
 `src/features/stockmap.json`; that file is committed with the data by the
 shared `commit-data` action.
 
+`train-model.yml` runs after every successful `build-features` run: it
+downloads `features.csv.gz`, retrains the 1-day LambdaRank model
+(`src/trainRanker.py`, ported from nepse-ml — that repo keeps its own copy for
+experiments), evaluates/predicts the latest date (`src/testRanker.py`), and
+publishes `lambdarank_1d.pkl`, `predictions.csv`, and `metrics.json` to the
+rolling `model-latest` release. `models/` is gitignored.
+
 ## Gotchas
 
 - The daily scraper derives the symbol via `str(file).split(".")[2].split("/")[-1]`, which assumes the exact path shape `../data/company-wise/SYMBOL.csv`. Changing the data directory depth or path format will break symbol extraction.

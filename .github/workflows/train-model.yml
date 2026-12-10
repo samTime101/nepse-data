@@ -1,0 +1,86 @@
+name: train-model
+
+on:
+  # Run after a successful feature build, so the model always trains on the
+  # freshest cleaned/features.csv published to the features-latest release.
+  workflow_run:
+    workflows: ["build-features"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nepse-data-write
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: train-model
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-env
+
+      - name: Download feature dataset
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download features-latest \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern features.csv.gz \
+            --dir cleaned
+          gunzip -f cleaned/features.csv.gz
+          ls -lh cleaned/features.csv
+
+      - name: Train LambdaRank model
+        working-directory: ./src
+        run: python trainRanker.py
+
+      - name: Evaluate and predict latest date
+        working-directory: ./src
+        run: python testRanker.py
+
+      # Publish the model, its held-out metrics, and the latest date's
+      # predictions as rolling release assets (the .pkl is kept out of git).
+      - name: Publish model
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view model-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create model-latest \
+              --repo "$GITHUB_REPOSITORY" \
+              --target main \
+              --title "NEPSE LambdaRank model (1-day)" \
+              --notes "Rolling 1-day LightGBM LambdaRank model retrained daily by the train-model workflow after build-features. Assets: lambdarank_1d.pkl (joblib artifact with ranker, features, test_start), predictions.csv (all stocks on the latest date ranked by score), metrics.json (held-out IC / NDCG@5 / top-5 return)."
+          gh release upload model-latest \
+            models/lambdarank_1d.pkl \
+            models/output/predictions.csv \
+            models/output/metrics.json \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Summary
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          {
+            echo "### NEPSE LambdaRank model"
+            echo
+            echo '```json'
+            cat models/output/metrics.json
+            echo '```'
+            echo
+            echo "Top 5 for $(jq -r .latest_date models/output/metrics.json):"
+            echo
+            head -n 6 models/output/predictions.csv
+            echo
+            echo "- Assets: [model-latest](https://github.com/${{ github.repository }}/releases/tag/model-latest)"
+          } >> "$GITHUB_STEP_SUMMARY"

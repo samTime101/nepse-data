@@ -55,15 +55,20 @@ failed dispatch is visible.
 | NEPSE update daily data | `update-daily-data.yml` | `15 19,20,21,22,23 * * 1-5` | `30 13,14,15,16,17 * * 1-5` | Append the latest session five times |
 | NEPSE clean data | `clean-data.yml` | `45 23 * * 1-5` | `0 18 * * 1-5` | Fallback for the post-update cleaning run |
 | NEPSE build features | `build-features.yml` | `15 0 * * 2-6` | `15 18 * * 1-5` | Fallback for the post-clean feature build |
+| NEPSE train model | `train-model.yml` | `45 0 * * 2-6` | `0 19 * * 1-5` | Fallback for the post-features retrain + predict |
 
-Only `update-stockmap.yml` and `build-features.yml` are new. The other rows are
+Only `update-stockmap.yml`, `build-features.yml`, and `train-model.yml` are new. The other rows are
 the existing GitHub schedules written in cron-job.org form. If you add all of
 them, jobs may run twice; the shared `nepse-data-write` concurrency group
 serializes them, but you can remove the GitHub `schedule` blocks if you want
 cron-job.org to be the only scheduler.
 
 `build-features.yml` also runs automatically after every successful
-`clean-data` run, so its cron-job.org entry is only a fallback.
+`clean-data` run, so its cron-job.org entry is only a fallback. Likewise
+`train-model.yml` runs automatically after every successful `build-features`
+run, so its cron-job.org entry is only a fallback — and it downloads the
+feature dataset from the `features-latest` release, so dispatch it only after
+a feature build has published.
 
 ## 4. Test one dispatch
 
