@@ -107,6 +107,7 @@ companyIdMap = {
     "HATHY": 1022,
     "HBL": 13,
     "HBLD86": 1410,
+    "HBLPO": 469,
     "HDHPC": 722,
     "HDL": 115,
     "HEI": 1176,
