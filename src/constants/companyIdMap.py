@@ -273,6 +273,7 @@ companyIdMap = {
     "NMBMF": 506,
     "NMBUR93/94": 1120,
     "NMFBS": 1313,
+    "NMFBSP": 812,
     "NMIC": 1324,
     "NMLBBL": 1272,
     "NMLBBLP": 1569,
