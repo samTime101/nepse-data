@@ -376,6 +376,7 @@ companyIdMap = {
     "SGHC": 1009,
     "SGHL": 1180,
     "SGIC": 1226,
+    "SGICP": 1580,
     "SHBL": 343,
     "SHEL": 832,
     "SHINE": 440,
