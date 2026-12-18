@@ -309,6 +309,7 @@ companyIdMap = {
     "PPL": 973,
     "PRIN": 556,
     "PROFL": 323,
+    "PROFLP": 354,
     "PRSF": 1118,
     "PRVU": 509,
     "PSF": 1076,
