@@ -8,7 +8,7 @@ Historical and current daily OHLCV data for companies listed on the Nepal Stock 
 >
 > **Forked on:** Tue Oct 6 2026.
 >
-> The original project is MIT-licensed. This fork keeps the same license — see [Credits](#credits) and [License](#license).
+> The original upstream project is MIT-licensed. The samTime101 fork additions and modifications — fork-specific code, model pipeline, dashboard, workflows, and documentation — are private and proprietary, all rights reserved. No changes or any other use of the fork materials is allowed without the prior written agreement of the author — see [Credits](#credits) and [License](#license).
 
 ## What is here
 
@@ -185,15 +185,15 @@ Each workflow can also be started manually from the **Actions** tab (`workflow_d
 - **Forked on:** Tue Oct 6 2026.
 - **Data source:** [sharesansar.com](https://www.sharesansar.com/) for daily prices and company history; NEPSE for the underlying market data.
 
-The original project is MIT-licensed, and this fork is distributed under the same license. Thank you to the original author and everyone who contributed to the upstream dataset.
+The portions inherited from the original project remain MIT-licensed. The samTime101 fork additions and modifications are private and proprietary, all rights reserved; no changes or other use are allowed without the prior written agreement of the author. Thank you to the original author and everyone who contributed to the upstream dataset.
 
 ## Contributing
 
-Contributions are welcome. Please open an issue or pull request in this fork. If a change would also benefit the upstream project, consider opening a pull request against [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data).
+This fork is not open to external modifications without prior written agreement from the author. Do not submit changes, pull requests, or modifications to the fork-specific materials without contacting samTime101 first in writing. For changes that belong upstream, contribute to [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data).
 
 ## License
 
-This project is licensed under the MIT License, inherited from the original repository. See [LICENSE](LICENSE) for the full text.
+- **Upstream portions** (inherited from [Aabishkar2/nepse-data](https://github.com/Aabishkar2/nepse-data)): MIT License — Copyright (c) 2022 Aabishkar2 and contributors.
+- **samTime101 fork additions and modifications**: private and proprietary — Copyright (c) 2026 samTime101. All rights reserved. No copying, modification, redistribution, or any other use — and no changes of any kind — is allowed without the prior written agreement of the author.
 
-Copyright (c) 2022 Aabishkar2 and contributors  
-Copyright (c) 2026 samTime101 and contributors
+See [LICENSE](LICENSE) for the full text.

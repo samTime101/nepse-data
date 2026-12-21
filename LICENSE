@@ -1,7 +1,6 @@
-MIT License
+Original project — MIT License
 
 Copyright (c) 2022 Aabishkar2 and contributors
-Copyright (c) 2026 samTime101 and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,3 +19,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+===============================================================================
+Fork additions and modifications — Private / Proprietary
+
+Copyright (c) 2026 samTime101. All rights reserved.
+
+The fork-specific additions and modifications in this repository — including
+the samTime101 fork's code, feature and model pipeline, dashboard, workflows,
+documentation, and other original contributions ("Fork Materials") — are
+private and proprietary. They are not open source and are not licensed under
+the MIT License above.
+
+No copying, modification, distribution, sublicensing, publication, or any
+other use of the Fork Materials is permitted without the prior written
+agreement of samTime101. No changes of any kind to the Fork Materials or this
+fork repository are allowed without the prior written agreement of the author.
+
+The MIT License above applies only to the portions inherited from the original
+Aabishkar2/nepse-data project, which remain subject to their original MIT
+terms. For permission, written agreement, or any proposed change, contact
+samTime101 in writing.
