@@ -17,6 +17,7 @@ Historical and current daily OHLCV data for companies listed on the Nepal Stock 
 | `data/company-wise/` | One CSV per symbol, sorted oldest to newest |
 | `cleaned/` | Combined cleaned dataset plus rejected-row reports |
 | `src/` | Scrapers, feature builder, and shared helpers |
+| `docs/index.html` | GitHub Pages dashboard: latest top 5 + accuracy overview |
 | `src/features/` | NEPSE feature definitions, indicators, and sector map |
 | `src/constants/companyIdMap.py` | Generated symbol → sharesansar company ID map |
 | `.github/workflows/` | Discovery, backfill, daily update, cleaning, feature-build, and stock-map automation |
@@ -86,8 +87,9 @@ gunzip features.csv.gz
 `src/trainRanker.py` trains a LightGBM LambdaRank model on the 169 features in
 `cleaned/features.csv` (next-day return as a per-date percentile relevance
 label, 70/15/15 chronological split) and saves `models/lambdarank_1d.pkl`.
-`src/testRanker.py` evaluates it held-out (IC, NDCG@5, top-5 return), prints
-the top 5 for the latest date, and writes `models/output/metrics.json` and
+`src/testRanker.py` evaluates it held-out (IC, ICIR, NDCG@5, top-5 return and
+win rate; rows missing any feature are excluded, as in training), prints the
+top 5 for the latest date, and writes `models/output/metrics.json` and
 `models/output/predictions.csv`. Run both from `src/`:
 
 ```bash
@@ -106,6 +108,24 @@ curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-late
 curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-latest/predictions.csv
 curl -L -O https://github.com/samTime101/nepse-data/releases/download/model-latest/metrics.json
 ```
+
+## Dashboard (GitHub Pages)
+
+[`docs/index.html`](docs/index.html) is a self-contained page (no JS, no
+CDN) showing the latest top 5 with their scores and the model's held-out
+accuracy overview (IC, ICIR, NDCG@5, top-5 return, pick win rate, beat-market
+rate, long/short spread). It is generated from `models/output/metrics.json`
+and `models/output/predictions.csv`:
+
+```bash
+python src/buildSite.py
+```
+
+The `train-model` workflow rebuilds and commits it after every retrain, so the
+page stays in sync with `model-latest`. To publish it, enable GitHub Pages
+under **Settings → Pages → Build and deployment**: source **Deploy from a
+branch**, branch `main`, folder `/docs`. The site is served at
+<https://samtime101.github.io/nepse-data/>.
 
 ## Running the scrapers locally
 

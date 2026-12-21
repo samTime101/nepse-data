@@ -1,9 +1,12 @@
 """Evaluate the LambdaRank model held-out and predict the latest date.
 
-Ported from nepse-ml/test.py (kept there for local experiments). Beyond
+Ported from nepse-ml/test.py (kept there for local experiments). Rows missing
+any model feature are dropped before scoring (same complete-feature universe
+as training, matching the sibling NEPSE/AIML pipeline), so new listings with
+short history cannot pollute the held-out metrics or the latest picks. Beyond
 printing, writes models/output/metrics.json and models/output/predictions.csv
-(all stocks on the latest date, ranked by score) for the train-model
-workflow to publish to the model-latest release.
+(all complete-feature stocks on the latest date, ranked by score) for the
+train-model workflow to publish to the model-latest release.
 """
 
 import argparse
@@ -12,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
 from sklearn.metrics import ndcg_score
 
@@ -27,19 +31,27 @@ def evaluate(test, features, ranker):
 
     daily = []
     for _, day in test.groupby("published_date"):
+        if len(day) < TOP_K:
+            continue
+        top = day.nlargest(TOP_K, "score")
+        bottom = day.nsmallest(TOP_K, "score")
         daily.append(
             {
                 "ic": day["score"].corr(day["target_return"], method="spearman"),
                 f"ndcg@{TOP_K}": ndcg_score(
                     [day["target_rank_pct"]], [day["score"]], k=TOP_K
                 ),
-                "top": day.nlargest(TOP_K, "score")["target_return"].mean(),
+                "top": top["target_return"].mean(),
+                "bottom": bottom["target_return"].mean(),
                 "market": day["target_return"].mean(),
+                "top_win_rate": (top["target_return"] > 0).mean(),
             }
         )
     daily = pd.DataFrame(daily)
 
-    ic = daily["ic"].mean()
+    ic_days = daily["ic"].dropna()
+    ic = ic_days.mean()
+    ic_std = ic_days.std()
     # IC (Information Coefficient) is a measure of the correlation between predicted and actual returns; higher is better
     # When the model ranks stock A above stock B, is A's actual next-day return above B's return more often than not?
     verdict = "good" if ic >= 0.05 else "weak" if ic >= 0.02 else "bad"
@@ -50,10 +62,19 @@ def evaluate(test, features, ranker):
         f"({len(daily)} days, {len(test):,} rows)"
     )
     print(f"Mean IC (Spearman):   {ic:+.4f}  ({verdict})")
+    print(f"ICIR:                 {ic / ic_std:+.3f}")
+    print(f"Days with IC > 0:     {(ic_days > 0).mean():.1%}")
     print(f"Mean NDCG@{TOP_K}:          {daily[f'ndcg@{TOP_K}'].mean():.4f}")
     print(
         f"Top-{TOP_K} daily return:   {daily['top'].mean():+.2%} vs market {daily['market'].mean():+.2%} "
         f"(beat market {beat:.0%} of days)"
+    )
+    print(
+        f"Top-{TOP_K} win rate:       {daily['top_win_rate'].mean():.1%} of picks rose next day"
+    )
+    print(
+        f"Top-{TOP_K} minus bottom-{TOP_K}: "
+        f"{(daily['top'].mean() - daily['bottom'].mean()):+.2%}"
     )
     print()
 
@@ -63,11 +84,18 @@ def evaluate(test, features, ranker):
         "test_days": int(len(daily)),
         "test_rows": int(len(test)),
         "ic": float(ic),
+        "ic_std": float(ic_std),
+        "icir": float(ic / ic_std) if ic_std else None,
+        "ic_positive": float((ic_days > 0).mean()),
         "ic_verdict": verdict,
         f"ndcg@{TOP_K}": float(daily[f"ndcg@{TOP_K}"].mean()),
         "top5_return": float(daily["top"].mean()),
+        "bottom5_return": float(daily["bottom"].mean()),
         "market_return": float(daily["market"].mean()),
+        "excess_return": float(daily["top"].mean() - daily["market"].mean()),
+        "long_short": float(daily["top"].mean() - daily["bottom"].mean()),
         "beat_market_rate": float(beat),
+        "top5_win_rate": float(daily["top_win_rate"].mean()),
     }
 
 
@@ -113,6 +141,12 @@ def main():
     features = artifact["features"]
 
     df = add_targets(load_features())
+    df = df.replace([np.inf, -np.inf], np.nan)
+    # Score only rows the model could legally score (same complete-feature
+    # universe used in training). Recent listings without 100/200-day history
+    # otherwise get scored with NaNs, polluting both the test metrics and the
+    # live top-5 with stocks no sibling pipeline would rank.
+    df = df.dropna(subset=features).copy()
     test = df[df["published_date"] > pd.Timestamp(artifact["test_start"])].copy()
     if test.empty:
         raise SystemExit("No test data available after the model's test_start date.")
@@ -148,6 +182,7 @@ def main():
         {
             "latest_date": str(latest_date.date()),
             "top5": top["symbol"].tolist(),
+            "feature_count": len(features),
             "best_iteration": artifact.get("best_iteration"),
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }

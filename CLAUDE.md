@@ -67,6 +67,11 @@ experiments), evaluates/predicts the latest date (`src/testRanker.py`), and
 publishes `lambdarank_1d.pkl`, `predictions.csv`, and `metrics.json` to the
 rolling `model-latest` release. `models/` is gitignored.
 
+`train-model.yml` also runs `src/buildSite.py`, which regenerates the GitHub
+Pages dashboard `docs/index.html` from `models/output/metrics.json` and
+`models/output/predictions.csv`, and commits it as "Update dashboard" (the
+Pages site should be served from `main` / `docs`).
+
 ## Gotchas
 
 - The daily scraper derives the symbol via `str(file).split(".")[2].split("/")[-1]`, which assumes the exact path shape `../data/company-wise/SYMBOL.csv`. Changing the data directory depth or path format will break symbol extraction.

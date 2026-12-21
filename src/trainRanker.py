@@ -71,7 +71,8 @@ def split_data(df):
 def main():
     print("Loading features...")
     df = add_targets(load_features())
-    df = df.dropna(subset=[*FEATURES, "target_rank_pct"]).copy()
+    df = df.replace([np.inf, -np.inf], np.nan)
+    df = df.dropna(subset=[*FEATURES, "target_return", "target_rank_pct"]).copy()
 
     train, validation, test, test_start = split_data(df)
     # sort by date so that chronological early stopping works correctly

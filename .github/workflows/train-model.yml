@@ -67,6 +67,21 @@ jobs:
             models/output/metrics.json \
             --repo "$GITHUB_REPOSITORY" --clobber
 
+      - name: Update dashboard
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          python src/buildSite.py
+          git config --local user.email "sam101-nepse-bot@users.noreply.github.com"
+          git config --local user.name "Samip's NEPSE BOT"
+          git add -- docs/index.html
+          if git diff --staged --quiet; then
+            echo "Dashboard already up to date."
+            exit 0
+          fi
+          git commit -m "Update dashboard"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
       - name: Summary
         shell: bash
         working-directory: ${{ github.workspace }}
@@ -83,4 +98,5 @@ jobs:
             head -n 6 models/output/predictions.csv
             echo
             echo "- Assets: [model-latest](https://github.com/${{ github.repository }}/releases/tag/model-latest)"
+            echo "- Dashboard: [docs/index.html](https://github.com/${{ github.repository }}/blob/main/docs/index.html)"
           } >> "$GITHUB_STEP_SUMMARY"

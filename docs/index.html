@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEPSE top 5 - LambdaRank model</title>
+<meta name="description" content="Top 5 NEPSE stocks predicted for the next trading day, plus held-out accuracy for the 1-day LambdaRank model.">
+<style>
+  body {
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+    max-width: 720px;
+    background: #fff;
+    color: #111;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
+  p { margin: 0.5rem 0; }
+  table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+  th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
+  thead th { background: #f0f0f0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-rank { width: 2.5rem; }
+  ul { margin: 0.5rem 0; padding-left: 1.25rem; }
+  li { margin: 0.2rem 0; }
+  .note { color: #555; font-size: 0.85rem; }
+  footer {
+    margin-top: 2.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #ccc;
+    color: #555;
+    font-size: 0.85rem;
+  }
+  a { color: #0645ad; }
+</style>
+</head>
+<body>
+<h1>NEPSE top 5</h1>
+<p><strong>Predicted for:</strong> the next trading day after 18 Dec 2026<br>
+<strong>Data as of:</strong> 18 Dec 2026 (1-day LambdaRank model)</p>
+
+<h2>Model top 5</h2>
+<table>
+  <thead>
+    <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="num" scope="col">Score</th><th class="num" scope="col">Close (NPR)</th><th class="num" scope="col">Change</th></tr>
+  </thead>
+  <tbody>
+        <tr><td class="num col-rank">1</td><td>KEF</td><td class="num">1.120</td><td class="num">9.52</td><td class="num">-1.86%</td></tr>
+        <tr><td class="num col-rank">2</td><td>NIBSF2</td><td class="num">1.058</td><td class="num">8.85</td><td class="num">-1.56%</td></tr>
+        <tr><td class="num col-rank">3</td><td>IHL</td><td class="num">0.902</td><td class="num">288.00</td><td class="num">-1.67%</td></tr>
+        <tr><td class="num col-rank">4</td><td>SJCL</td><td class="num">0.860</td><td class="num">234.30</td><td class="num">-1.14%</td></tr>
+        <tr><td class="num col-rank">5</td><td>BHPL</td><td class="num">0.804</td><td class="num">406.10</td><td class="num">-1.77%</td></tr>
+  </tbody>
+</table>
+<p class="note">Scores rank stocks against each other for the next trading day after 18 Dec 2026. Higher is better; they are not probabilities or expected returns. Close and Change are from 18 Dec 2026 (change is the percent change from the previous close). Stocks missing any model feature (for example recent listings without 100 days of history) are excluded from scoring, as in training.</p>
+
+<h2>Accuracy overview</h2>
+<table>
+  <tbody>
+        <tr><td>Mean IC (Spearman)</td><td class="num">+0.192 (good)</td></tr>
+        <tr><td>ICIR</td><td class="num">+1.75</td></tr>
+        <tr><td>Days IC > 0</td><td class="num">94.8%</td></tr>
+        <tr><td>NDCG@5</td><td class="num">0.691</td></tr>
+        <tr><td>Top-5 next-day return</td><td class="num">+1.11%</td></tr>
+        <tr><td>Market next-day return</td><td class="num">-0.02%</td></tr>
+        <tr><td>Top-5 pick win rate</td><td class="num">67.8%</td></tr>
+        <tr><td>Days top 5 beat market</td><td class="num">85.5%</td></tr>
+        <tr><td>Top 5 minus bottom 5</td><td class="num">+1.88%</td></tr>
+        <tr><td>Held-out test</td><td>30 Jul 2024 to 17 Dec 2026 (539 days, 153,846 rows)</td></tr>
+  </tbody>
+</table>
+<p class="note">Measured on the held-out test period, which was not used in training. Only stocks with a complete feature history are scored.</p>
+<ul class="note">
+  <li>Mean IC: average daily Spearman correlation between model scores and next-day returns (0 means no skill).</li>
+  <li>ICIR: mean daily IC divided by its standard deviation; higher means more consistent skill.</li>
+  <li>Days IC &gt; 0: share of test days where the model's ranking was positively correlated with next-day returns.</li>
+  <li>NDCG@5: how closely the top 5 match the day's best performers (1.0 is a perfect ranking).</li>
+  <li>Top-5 next-day return: average next-day return of the five highest-scored stocks.</li>
+  <li>Market next-day return: average next-day return of every scored stock in the test window.</li>
+  <li>Top-5 pick win rate: average share of the top-5 picks that rose the next day.</li>
+  <li>Days top 5 beat market: share of test days the top-5 basket beat the average scored stock.</li>
+  <li>Top 5 minus bottom 5: difference between the average next-day return of the five highest- and five lowest-scored stocks.</li>
+</ul>
+
+<footer>
+  <p>LightGBM LambdaRank, 169 features, best iteration 264. Generated 21 Dec 2026, 13:00 UTC.</p>
+  <p>Historical results do not guarantee future performance. This is not investment advice.</p>
+  <p><a href="https://github.com/samTime101/nepse-data">Repository</a> / <a href="https://github.com/samTime101/nepse-data/releases/tag/model-latest">Model release</a> / <a href="https://github.com/samTime101/nepse-data/releases/download/model-latest/metrics.json">metrics.json</a></p>
+</footer>
+</body>
+</html>
