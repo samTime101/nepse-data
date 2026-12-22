@@ -17,16 +17,19 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 FEATURES_PATH = ROOT_DIR / "cleaned" / "features.csv"
 MODEL_PATH = ROOT_DIR / "models" / "lambdarank_1d.pkl"
 
+HORIZON = "1D"
+HORIZON_DAYS = 1
+TARGET_WINDOW = f"close(d) -> close(d+{HORIZON_DAYS})"
 
-def load_features():
+
+def load_features(extra_columns=()):
     if not FEATURES_PATH.exists():
         raise SystemExit(f"{FEATURES_PATH} does not exist; build features.csv first.")
 
-    columns = ["published_date", "symbol", "close", *FEATURES]
+    columns = list(dict.fromkeys(["published_date", "symbol", "close", *extra_columns, *FEATURES]))
     df = pd.read_csv(
         FEATURES_PATH,
         usecols=columns,
-        dtype={column: "float32" for column in ["close", *FEATURES]},
         parse_dates=["published_date"],
     )
     # mergesort so that the order of equal elements is preserved
@@ -34,7 +37,7 @@ def load_features():
 
 
 def add_targets(df):
-    future_close = df.groupby("symbol", sort=False)["close"].shift(-1)
+    future_close = df.groupby("symbol", sort=False)["close"].shift(-HORIZON_DAYS)
     future_return = future_close / df["close"] - 1
     # rank the future returns within each date to get a percentile rank (0-1) for each stock
     rank_pct = future_return.groupby(df["published_date"]).transform(
@@ -113,7 +116,7 @@ def main():
         eval_X=validation[FEATURES],
         eval_y=validation_labels,
         eval_group=[validation_groups],
-        eval_at=[5],
+        eval_at=[5, 10],
         callbacks=[early_stopping(50, verbose=False), log_evaluation(0)],
     )
     print(f"Stopped at {ranker.best_iteration_} / 3000 rounds")
@@ -123,6 +126,9 @@ def main():
         {
             "ranker": ranker,
             "features": list(FEATURES),
+            "horizon": HORIZON,
+            "horizon_days": HORIZON_DAYS,
+            "target_window": TARGET_WINDOW,
             "test_start": str(test_start.date()),
             "best_iteration": int(ranker.best_iteration_),
         },

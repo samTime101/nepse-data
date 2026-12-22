@@ -233,8 +233,55 @@ def render_stats(metrics):
     long_short = parse_float(metrics.get("long_short"))
     if long_short is not None:
         rows.append(render_metric_row("Top 5 minus bottom 5", fmt_pct(long_short)))
+    rows.append(
+        render_metric_row(
+            "Horizon",
+            html.escape(format_horizon(metrics)),
+            align="",
+        )
+    )
     rows.append(render_metric_row("Held-out test", test_window, align=""))
+    o2o_ic = parse_float(metrics.get("o2o_ic"))
+    if o2o_ic is not None:
+        o2o_days = metrics.get("o2o_days")
+        o2o_label = (
+            f"Tradable open-&gt;open IC ({fmt_int(o2o_days)} days)"
+            if o2o_days is not None
+            else "Tradable open-&gt;open IC"
+        )
+        rows.append(render_metric_row(o2o_label, fmt_signed(o2o_ic)))
+        rows.append(
+            render_metric_row(
+                "Top-5 open-&gt;open return",
+                fmt_pct(parse_float(metrics.get("o2o_top5_return"))),
+            )
+        )
+        rows.append(
+            render_metric_row(
+                "Market open-&gt;open return",
+                fmt_pct(parse_float(metrics.get("o2o_market_return"))),
+            )
+        )
+        rows.append(
+            render_metric_row(
+                "Top 5 minus bottom 5 (open-&gt;open)",
+                fmt_pct(parse_float(metrics.get("o2o_long_short"))),
+            )
+        )
     return "\n".join(rows)
+
+
+def format_horizon(metrics):
+    horizon = str(metrics.get("horizon") or "1D")
+    days = metrics.get("horizon_days")
+    if days is None:
+        days = 1 if horizon == "1D" else None
+    window = str(metrics.get("target_window") or "close(d) -> close(d+1)")
+    window_display = window.replace("->", "\u2192")
+    if days is not None:
+        unit = "trading day" if days == 1 else "trading days"
+        return f"{horizon} ({days} {unit}, {window_display})"
+    return f"{horizon} ({window_display})"
 
 
 # --------------------------------------------------------------------------- #
@@ -280,8 +327,9 @@ TEMPLATE = Template(
 </head>
 <body>
 <h1>NEPSE top 5</h1>
-<p><strong>Predicted for:</strong> the next trading day after $latest_date<br>
-<strong>Data as of:</strong> $latest_date (1-day LambdaRank model)</p>
+<p><strong>Horizon:</strong> $horizon<br>
+<strong>Predicted for:</strong> the next trading day after $latest_date<br>
+<strong>Data as of:</strong> $latest_date (LambdaRank model)</p>
 
 <h2>Model top 5</h2>
 <table>
@@ -311,6 +359,7 @@ $stats
   <li>Top-5 pick win rate: average share of the top-5 picks that rose the next day.</li>
   <li>Days top 5 beat market: share of test days the top-5 basket beat the average scored stock.</li>
   <li>Top 5 minus bottom 5: difference between the average next-day return of the five highest- and five lowest-scored stocks.</li>
+  <li>Tradable open-&gt;open metrics: scored on open(d+1) to open(d+2), the window reachable if entering at the next session's open. This is lower than close-to-close because it excludes the overnight move from close(d) to open(d+1).</li>
 </ul>
 
 <footer>
@@ -329,6 +378,7 @@ def build_page():
     picks = load_predictions(metrics)
 
     values = {
+        "horizon": html.escape(format_horizon(metrics)),
         "latest_date": fmt_date(metrics.get("latest_date")),
         "picks": render_picks(picks),
         "stats": render_stats(metrics),

@@ -19,10 +19,27 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import ndcg_score
 
-from trainRanker import MODEL_PATH, add_targets, load_features
+from trainRanker import (
+    HORIZON,
+    HORIZON_DAYS,
+    MODEL_PATH,
+    TARGET_WINDOW,
+    add_targets,
+    load_features,
+)
 
 TOP_K = 5
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "models" / "output"
+
+
+def add_tradable_target(df):
+    grouped = df.groupby("symbol", sort=False)["open"]
+    entry_open = grouped.shift(-1)
+    exit_open = grouped.shift(-(HORIZON_DAYS + 1))
+    return pd.concat(
+        [df, pd.DataFrame({"o2o_return": exit_open / entry_open - 1}, index=df.index)],
+        axis=1,
+    )
 
 
 def evaluate(test, features, ranker):
@@ -30,6 +47,7 @@ def evaluate(test, features, ranker):
     test["score"] = ranker.predict(test[features])
 
     daily = []
+    o2o_daily = []
     for _, day in test.groupby("published_date"):
         if len(day) < TOP_K:
             continue
@@ -47,7 +65,22 @@ def evaluate(test, features, ranker):
                 "top_win_rate": (top["target_return"] > 0).mean(),
             }
         )
+        tradable = day.dropna(subset=["o2o_return"])
+        if len(tradable) >= TOP_K:
+            o2o_top = tradable.nlargest(TOP_K, "score")
+            o2o_bottom = tradable.nsmallest(TOP_K, "score")
+            o2o_daily.append(
+                {
+                    "ic": tradable["score"].corr(
+                        tradable["o2o_return"], method="spearman"
+                    ),
+                    "top": o2o_top["o2o_return"].mean(),
+                    "bottom": o2o_bottom["o2o_return"].mean(),
+                    "market": tradable["o2o_return"].mean(),
+                }
+            )
     daily = pd.DataFrame(daily)
+    o2o_daily = pd.DataFrame(o2o_daily)
 
     ic_days = daily["ic"].dropna()
     ic = ic_days.mean()
@@ -61,6 +94,7 @@ def evaluate(test, features, ranker):
         f"Test: {test['published_date'].min().date()} to {test['published_date'].max().date()} "
         f"({len(daily)} days, {len(test):,} rows)"
     )
+    print(f"Horizon:              {HORIZON} ({TARGET_WINDOW})")
     print(f"Mean IC (Spearman):   {ic:+.4f}  ({verdict})")
     print(f"ICIR:                 {ic / ic_std:+.3f}")
     print(f"Days with IC > 0:     {(ic_days > 0).mean():.1%}")
@@ -76,9 +110,30 @@ def evaluate(test, features, ranker):
         f"Top-{TOP_K} minus bottom-{TOP_K}: "
         f"{(daily['top'].mean() - daily['bottom'].mean()):+.2%}"
     )
+
+    o2o_metrics = {}
+    if not o2o_daily.empty:
+        o2o_ic_days = o2o_daily["ic"].dropna()
+        o2o_ic = o2o_ic_days.mean()
+        o2o_top = o2o_daily["top"].mean()
+        o2o_bottom = o2o_daily["bottom"].mean()
+        o2o_market = o2o_daily["market"].mean()
+        print(
+            f"Tradable open->open ({len(o2o_daily)} days): "
+            f"IC {o2o_ic:+.4f}, top-{TOP_K} {o2o_top:+.2%} vs market {o2o_market:+.2%}, "
+            f"top-bottom {(o2o_top - o2o_bottom):+.2%}"
+        )
+        o2o_metrics = {
+            "o2o_days": int(len(o2o_daily)),
+            "o2o_ic": float(o2o_ic),
+            "o2o_top5_return": float(o2o_top),
+            "o2o_bottom5_return": float(o2o_bottom),
+            "o2o_market_return": float(o2o_market),
+            "o2o_long_short": float(o2o_top - o2o_bottom),
+        }
     print()
 
-    return {
+    result = {
         "test_start": str(test["published_date"].min().date()),
         "test_end": str(test["published_date"].max().date()),
         "test_days": int(len(daily)),
@@ -97,6 +152,8 @@ def evaluate(test, features, ranker):
         "beat_market_rate": float(beat),
         "top5_win_rate": float(daily["top_win_rate"].mean()),
     }
+    result.update(o2o_metrics)
+    return result
 
 
 def check(test, features, ranker, date):
@@ -140,7 +197,7 @@ def main():
     ranker = artifact["ranker"]
     features = artifact["features"]
 
-    df = add_targets(load_features())
+    df = add_tradable_target(add_targets(load_features(extra_columns=("open",))))
     df = df.replace([np.inf, -np.inf], np.nan)
     # Score only rows the model could legally score (same complete-feature
     # universe used in training). Recent listings without 100/200-day history
@@ -162,7 +219,7 @@ def main():
     latest = latest.sort_values("score", ascending=False).reset_index(drop=True)
     latest["rank"] = range(1, len(latest) + 1)
 
-    print(f"Top {TOP_K} stocks for {latest_date.date()}:")
+    print(f"Top {TOP_K} stocks for {latest_date.date()} ({HORIZON} horizon):")
     top = latest.nlargest(TOP_K, "score")
     print(
         top[["symbol", "score"]].to_string(
@@ -180,6 +237,9 @@ def main():
 
     metrics.update(
         {
+            "horizon": artifact.get("horizon", HORIZON),
+            "horizon_days": artifact.get("horizon_days", HORIZON_DAYS),
+            "target_window": artifact.get("target_window", TARGET_WINDOW),
             "latest_date": str(latest_date.date()),
             "top5": top["symbol"].tolist(),
             "feature_count": len(features),
