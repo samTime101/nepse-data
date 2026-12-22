@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Build the GitHub Pages dashboard (docs/index.html) from model outputs.
+"""Build the GitHub Pages dashboard and prediction history pages.
 
 Reads models/output/metrics.json and models/output/predictions.csv written by
-testRanker.py and renders a single self-contained HTML page (no CDN, no JS).
+testRanker.py, records an immutable daily snapshot into
+predictions/history/<as_of>.json (if not already recorded), grades past
+snapshots against data/company-wise/, and renders self-contained HTML pages
+(no CDN, no JS):
+
+- docs/index.html        latest top-5 picks and held-out model metrics
+- docs/predictions.html  committed prediction history vs actual next-day closes
+
 Run it from anywhere:
 
     python src/buildSite.py
 
-The train-model workflow runs this after publishing the model, so the page
-tracks the latest retrain. Publish it with GitHub Pages from the /docs folder.
+The train-model workflow runs this after publishing the model and commits the
+updated dashboard pages and any new prediction snapshot.
 """
 
 from __future__ import annotations
@@ -17,7 +24,7 @@ import csv
 import html
 import json
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from string import Template
 
@@ -26,10 +33,14 @@ OUTPUT_DIR = ROOT / "models" / "output"
 METRICS_PATH = OUTPUT_DIR / "metrics.json"
 PREDICTIONS_PATH = OUTPUT_DIR / "predictions.csv"
 DATA_DIR = ROOT / "data" / "company-wise"
+HISTORY_DIR = ROOT / "predictions" / "history"
 SITE_PATH = ROOT / "docs" / "index.html"
+HISTORY_SITE_PATH = ROOT / "docs" / "predictions.html"
 
 TOP_K = 5
 FEATURE_COUNT = 169
+RANK_Q80 = 80.0
+RANK_Q20 = 20.0
 REPO_URL = "https://github.com/samTime101/nepse-data"
 RELEASE_URL = f"{REPO_URL}/releases/tag/model-latest"
 METRICS_URL = f"{REPO_URL}/releases/download/model-latest/metrics.json"
@@ -90,59 +101,296 @@ def load_metrics():
     return json.loads(METRICS_PATH.read_text(encoding="utf-8"))
 
 
-def lookup_per_change(symbol, date):
-    """Percent change vs previous close on `date`, from data/company-wise."""
-    if not symbol or not date:
+def percentile(values, q):
+    """Linear-interpolation percentile matching numpy.nanpercentile default."""
+    ordered = sorted(v for v in values if v is not None)
+    if not ordered:
         return None
-    path = DATA_DIR / f"{symbol.replace('/', '_')}.csv"
-    if not path.exists():
-        return None
-    found = None
-    with path.open(newline="", encoding="utf-8") as handle:
+    if len(ordered) == 1:
+        return ordered[0]
+    pos = (len(ordered) - 1) * (q / 100.0)
+    lo = int(pos)
+    hi = min(lo + 1, len(ordered) - 1)
+    return ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo)
+
+
+def derive_signal(score, q20, q80):
+    """Top 20% BUY, bottom 20% SELL, middle 60% HOLD (matches NEPSE verifier)."""
+    if score is not None and q20 is not None and q80 is not None:
+        if score >= q80:
+            return "BUY"
+        if score <= q20:
+            return "SELL"
+    return "HOLD"
+
+
+def load_full_predictions():
+    """Load the full ranked universe from models/output/predictions.csv."""
+    rows = []
+    if not PREDICTIONS_PATH.exists():
+        return rows
+    with PREDICTIONS_PATH.open(newline="", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
-            if row.get("published_date") == date:
-                found = row.get("per_change")
-    return parse_float(found)
+            try:
+                rank = int(row["rank"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            symbol = (row.get("symbol") or "").strip().upper()
+            if not symbol:
+                continue
+            rows.append(
+                {
+                    "rank": rank,
+                    "published_date": (row.get("published_date") or "").strip()[:10],
+                    "symbol": symbol,
+                    "score": parse_float(row.get("score")),
+                    "close": parse_float(row.get("close")),
+                }
+            )
+    rows.sort(key=lambda item: item["rank"])
+    scores = [item["score"] for item in rows]
+    q80 = percentile(scores, RANK_Q80)
+    q20 = percentile(scores, RANK_Q20)
+    for item in rows:
+        item["signal"] = derive_signal(item["score"], q20, q80)
+    return rows
 
 
 def load_predictions(metrics):
-    picks = []
-    if PREDICTIONS_PATH.exists():
-        with PREDICTIONS_PATH.open(newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader(handle):
-                try:
-                    rank = int(row["rank"])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if rank > TOP_K:
-                    continue
-                date = (row.get("published_date") or "").strip()
-                symbol = (row.get("symbol") or "").strip()
-                picks.append(
-                    {
-                        "rank": rank,
-                        "symbol": symbol,
-                        "score": parse_float(row.get("score")),
-                        "close": parse_float(row.get("close")),
-                        "per_change": lookup_per_change(symbol, date),
-                    }
-                )
-    picks.sort(key=lambda pick: pick["rank"])
-
+    picks = load_full_predictions()[:TOP_K]
     if not picks:
         # Older metrics.json files only carry the symbols.
-        latest_date = str(metrics.get("latest_date", ""))
         picks = [
             {
                 "rank": index,
                 "symbol": symbol,
                 "score": None,
                 "close": None,
-                "per_change": lookup_per_change(symbol, latest_date),
+                "signal": None,
             }
             for index, symbol in enumerate(metrics.get("top5", [])[:TOP_K], start=1)
         ]
     return picks
+
+
+# --------------------------------------------------------------------------- #
+# Prediction history snapshot & grading (mirrors NEPSE/backend/services/verify)
+# --------------------------------------------------------------------------- #
+def record_snapshot(metrics, full_rows):
+    """Persist an immutable daily prediction snapshot if as_of is unseen."""
+    as_of = str(metrics.get("latest_date") or "")[:10]
+    if not as_of and full_rows:
+        as_of = full_rows[0].get("published_date", "")[:10]
+    if not as_of or not full_rows:
+        return None
+
+    safe_date = "".join(ch for ch in as_of if ch.isdigit() or ch == "-")
+    dest = HISTORY_DIR / f"{safe_date}.json"
+    if dest.exists():
+        return dest
+
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    snapshot = {
+        "as_of": safe_date,
+        "horizon": str(metrics.get("horizon") or "1D"),
+        "horizon_days": int(metrics.get("horizon_days") or 1),
+        "target_window": str(metrics.get("target_window") or "close(d) -> close(d+1)"),
+        "best_iteration": metrics.get("best_iteration"),
+        "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "picks": [
+            {
+                "rank": row["rank"],
+                "symbol": row["symbol"],
+                "signal": row["signal"],
+                "rank_score": None if row["score"] is None else round(row["score"], 4),
+                "close": None if row["close"] is None else round(row["close"], 2),
+            }
+            for row in full_rows
+        ],
+    }
+    dest.write_text(json.dumps(snapshot, separators=(",", ":")) + "\n", encoding="utf-8")
+    return dest
+
+
+def load_snapshots():
+    snapshots = []
+    if not HISTORY_DIR.exists():
+        return snapshots
+    for path in sorted(HISTORY_DIR.glob("*.json"), reverse=True):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("as_of") and isinstance(data.get("picks"), list):
+            snapshots.append(data)
+    return snapshots
+
+
+def load_closes(symbols):
+    """Load {symbol: {date: close}} only for symbols present in history."""
+    closes = {}
+    for symbol in sorted(symbols):
+        path = DATA_DIR / f"{symbol.replace('/', '_')}.csv"
+        if not path.exists():
+            continue
+        series = {}
+        try:
+            with path.open(newline="", encoding="utf-8") as handle:
+                for row in csv.DictReader(handle):
+                    day = str(row.get("published_date") or "")[:10]
+                    price = parse_float(row.get("close"))
+                    if day and price is not None and price > 0:
+                        series[day] = price
+        except OSError:
+            continue
+        if series:
+            closes[symbol] = series
+    return closes
+
+
+def grade_snapshots(snapshots):
+    """Grade each snapshot's BUY/SELL calls against future closes."""
+    symbols = {
+        str(pick.get("symbol") or "").upper()
+        for snap in snapshots
+        for pick in snap.get("picks", [])
+        if pick.get("symbol")
+    }
+    closes = load_closes(symbols)
+
+    boards = []
+    total_calls = total_hits = 0
+    buy_calls = buy_hits = 0
+    sell_calls = sell_hits = 0
+    realized_sum = 0.0
+    top5_calls = top5_hits = 0
+    top5_return_sum = 0.0
+
+    for snap in snapshots:
+        as_of = str(snap["as_of"])[:10]
+        offset = int(snap.get("horizon_days") or 1)
+        raw_picks = sorted(
+            snap.get("picks", []),
+            key=lambda item: (item.get("rank") is None, item.get("rank") or 999999),
+        )
+        # Re-derive signals uniformly from stored rank_score.
+        scores = [parse_float(item.get("rank_score")) for item in raw_picks]
+        q80 = percentile(scores, RANK_Q80)
+        q20 = percentile(scores, RANK_Q20)
+
+        rows = []
+        board_calls = board_hits = 0
+        board_ret_sum = 0.0
+        resolves_on = None
+        any_resolved = False
+
+        for idx, pick in enumerate(raw_picks, start=1):
+            symbol = str(pick.get("symbol") or "").upper()
+            rank = int(pick.get("rank") or idx)
+            score = parse_float(pick.get("rank_score"))
+            signal = derive_signal(score, q20, q80)
+            series = closes.get(symbol, {})
+            ref_close = parse_float(pick.get("close"))
+            if ref_close is None or ref_close <= 0:
+                ref_close = series.get(as_of)
+
+            later_dates = sorted(day for day in series if day > as_of)
+            fut_date = later_dates[offset - 1] if len(later_dates) >= offset else None
+            fut_close = series.get(fut_date) if fut_date else None
+            realized = None
+            hit = None
+            pending = fut_close is None or ref_close is None or ref_close <= 0
+
+            if not pending:
+                any_resolved = True
+                if resolves_on is None:
+                    resolves_on = fut_date
+                realized = fut_close / ref_close - 1
+                if signal == "BUY":
+                    hit = realized > 0
+                    board_calls += 1
+                    total_calls += 1
+                    buy_calls += 1
+                    board_ret_sum += realized
+                    realized_sum += realized
+                    if hit:
+                        board_hits += 1
+                        total_hits += 1
+                        buy_hits += 1
+                elif signal == "SELL":
+                    hit = realized < 0
+                    board_calls += 1
+                    total_calls += 1
+                    sell_calls += 1
+                    board_ret_sum += realized
+                    realized_sum += realized
+                    if hit:
+                        board_hits += 1
+                        total_hits += 1
+                        sell_hits += 1
+                if rank <= TOP_K:
+                    top5_calls += 1
+                    top5_return_sum += realized
+                    if realized > 0:
+                        top5_hits += 1
+
+            rows.append(
+                {
+                    "rank": rank,
+                    "symbol": symbol,
+                    "signal": signal,
+                    "score": score,
+                    "ref_close": ref_close,
+                    "fut_date": fut_date,
+                    "fut_close": fut_close,
+                    "realized": realized,
+                    "hit": hit,
+                    "pending": pending,
+                }
+            )
+
+        status = "resolved" if any_resolved else "pending"
+        graded_rows = [r for r in rows if r["signal"] in ("BUY", "SELL")]
+        top5_symbols = [r["symbol"] for r in rows[:TOP_K]]
+        top5_resolved = [r["realized"] for r in rows[:TOP_K] if r["realized"] is not None]
+        boards.append(
+            {
+                "as_of": as_of,
+                "horizon": str(snap.get("horizon") or "1D"),
+                "target_window": str(snap.get("target_window") or "close(d) -> close(d+1)"),
+                "resolves_on": resolves_on,
+                "status": status,
+                "universe": len(rows),
+                "top5": top5_symbols,
+                "top5_avg_return": (
+                    sum(top5_resolved) / len(top5_resolved) if top5_resolved else None
+                ),
+                "calls": board_calls,
+                "hits": board_hits,
+                "hit_rate": board_hits / board_calls if board_calls else None,
+                "avg_return": board_ret_sum / board_calls if board_calls else None,
+                "rows": graded_rows,
+                "top5_rows": rows[:TOP_K],
+            }
+        )
+
+    summary = {
+        "boards_total": len(boards),
+        "boards_resolved": sum(1 for b in boards if b["status"] == "resolved"),
+        "boards_pending": sum(1 for b in boards if b["status"] == "pending"),
+        "calls": total_calls,
+        "hits": total_hits,
+        "hit_rate": total_hits / total_calls if total_calls else None,
+        "avg_return": realized_sum / total_calls if total_calls else None,
+        "buy_calls": buy_calls,
+        "buy_hit_rate": buy_hits / buy_calls if buy_calls else None,
+        "sell_calls": sell_calls,
+        "sell_hit_rate": sell_hits / sell_calls if sell_calls else None,
+        "top5_calls": top5_calls,
+        "top5_win_rate": top5_hits / top5_calls if top5_calls else None,
+        "top5_avg_return": top5_return_sum / top5_calls if top5_calls else None,
+    }
+    return summary, boards
 
 
 # --------------------------------------------------------------------------- #
@@ -152,22 +400,19 @@ def render_pick_row(pick):
     symbol = html.escape(pick["symbol"] or "-")
     score = "n/a" if pick["score"] is None else f'{pick["score"]:.3f}'
     close = "n/a" if pick["close"] is None else f'{pick["close"]:,.2f}'
-    change = pick.get("per_change")
-    change_text = "n/a" if change is None else f"{change:+.2f}%"
     return (
         "        <tr>"
         f'<td class="num col-rank">{pick["rank"]}</td>'
         f"<td>{symbol}</td>"
         f'<td class="num">{score}</td>'
         f'<td class="num">{close}</td>'
-        f'<td class="num">{change_text}</td>'
         "</tr>"
     )
 
 
 def render_picks(picks):
     if not picks:
-        return '        <tr><td colspan="5">No predictions available yet.</td></tr>'
+        return '        <tr><td colspan="4">No predictions available yet.</td></tr>'
     return "\n".join(render_pick_row(pick) for pick in picks)
 
 
@@ -287,19 +532,10 @@ def format_horizon(metrics):
 # --------------------------------------------------------------------------- #
 # Page
 # --------------------------------------------------------------------------- #
-TEMPLATE = Template(
-    """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEPSE top 5 - LambdaRank model</title>
-<meta name="description" content="Top 5 NEPSE stocks predicted for the next trading day, plus held-out accuracy for the 1-day LambdaRank model.">
-<style>
-  body {
+BASE_STYLE = """  body {
     margin: 0 auto;
     padding: 2rem 1rem 3rem;
-    max-width: 720px;
+    max-width: 760px;
     background: #fff;
     color: #111;
     font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -307,11 +543,19 @@ TEMPLATE = Template(
   h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
   h2 { font-size: 1.05rem; margin: 2rem 0 0.5rem; }
   p { margin: 0.5rem 0; }
+  nav { margin: 0 0 1.25rem; font-size: 0.9rem; }
+  nav a { margin-right: 1rem; }
   table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
   th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; }
   thead th { background: #f0f0f0; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
   .col-rank { width: 2.5rem; }
+  .hit { color: #0a6b2e; font-weight: 600; }
+  .miss { color: #a11a1a; font-weight: 600; }
+  .pending { color: #666; }
+  details { margin: 0.75rem 0; border: 1px solid #ccc; padding: 0.4rem 0.75rem; }
+  summary { cursor: pointer; font-weight: 600; }
   ul { margin: 0.5rem 0; padding-left: 1.25rem; }
   li { margin: 0.2rem 0; }
   .note { color: #555; font-size: 0.85rem; }
@@ -322,10 +566,22 @@ TEMPLATE = Template(
     color: #555;
     font-size: 0.85rem;
   }
-  a { color: #0645ad; }
+  a { color: #0645ad; }"""
+
+TEMPLATE = Template(
+    """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEPSE top 5 - LambdaRank model</title>
+<meta name="description" content="Top 5 NEPSE stocks predicted for the next trading day, plus held-out accuracy for the 1-day LambdaRank model.">
+<style>
+$style
 </style>
 </head>
 <body>
+<nav><strong>Top 5</strong> &middot; <a href="predictions.html">Predictions vs Actual</a></nav>
 <h1>NEPSE top 5</h1>
 <p><strong>Horizon:</strong> $horizon<br>
 <strong>Predicted for:</strong> the next trading day after $latest_date<br>
@@ -334,13 +590,13 @@ TEMPLATE = Template(
 <h2>Model top 5</h2>
 <table>
   <thead>
-    <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="num" scope="col">Score</th><th class="num" scope="col">Close (NPR)</th><th class="num" scope="col">Change</th></tr>
+    <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="num" scope="col">Score</th><th class="num" scope="col">Close (NPR)</th></tr>
   </thead>
   <tbody>
 $picks
   </tbody>
 </table>
-<p class="note">Scores rank stocks against each other for the next trading day after $latest_date. Higher is better; they are not probabilities or expected returns. Close and Change are from $latest_date (change is the percent change from the previous close). Stocks missing any model feature (for example recent listings without 100 days of history) are excluded from scoring, as in training.</p>
+<p class="note">Scores rank stocks against each other for the next trading day after $latest_date. Higher is better; they are not probabilities or expected returns. Close is the reference close from $latest_date (no live intraday or next-day change is shown here — check <a href="predictions.html">Predictions vs Actual</a> once the next trading day closes). Stocks missing any model feature (for example recent listings without 100 days of history) are excluded from scoring, as in training.</p>
 
 <h2>Accuracy overview</h2>
 <table>
@@ -365,7 +621,7 @@ $stats
 <footer>
   <p>LightGBM LambdaRank, $feature_count features, best iteration $best_iteration. Generated $generated_at.</p>
   <p>Historical results do not guarantee future performance. This is not investment advice.</p>
-  <p><a href="$repo_url">Repository</a> / <a href="$release_url">Model release</a> / <a href="$metrics_url">metrics.json</a></p>
+  <p><a href="predictions.html">Predictions vs Actual</a> / <a href="$repo_url">Repository</a> / <a href="$release_url">Model release</a> / <a href="$metrics_url">metrics.json</a></p>
 </footer>
 </body>
 </html>
@@ -373,11 +629,200 @@ $stats
 )
 
 
-def build_page():
-    metrics = load_metrics()
-    picks = load_predictions(metrics)
+HISTORY_TEMPLATE = Template(
+    """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEPSE Predictions vs Actual - History</title>
+<meta name="description" content="Daily committed prediction snapshots compared against actual next-trading-day closes on NEPSE.">
+<style>
+$style
+</style>
+</head>
+<body>
+<nav><a href="index.html">Top 5</a> &middot; <strong>Predictions vs Actual</strong></nav>
+<h1>Predictions vs Actual</h1>
+<p><strong>Horizon:</strong> $horizon<br>
+Each daily board is recorded once in <code>predictions/history/</code> and never overwritten, then graded against actual closes from <code>data/company-wise/</code> once the next trading day arrives.</p>
 
+<h2>Scoreboard</h2>
+<table>
+  <tbody>
+$summary_rows
+  </tbody>
+</table>
+<p class="note">Grading rule (same as the NEPSE verifier): <strong>BUY</strong> = top 20% by model score (hit iff actual return &gt; 0%); <strong>SELL</strong> = bottom 20% (hit iff actual return &lt; 0%); <strong>HOLD</strong> (middle 60%) is excluded. A flat 0.00% move counts as a miss. Open boards stay <em>pending</em> until the resolve session closes.</p>
+
+<h2>Recorded boards</h2>
+<table>
+  <thead>
+    <tr><th scope="col">Board Date</th><th scope="col">Predicted For</th><th scope="col">Status</th><th scope="col">Top 5</th><th class="num" scope="col">Graded</th><th class="num" scope="col">Hit Rate</th><th class="num" scope="col">Top-5 Avg</th></tr>
+  </thead>
+  <tbody>
+$board_rows
+  </tbody>
+</table>
+
+<h2>Calls by board</h2>
+$detail_sections
+
+<footer>
+  <p>Generated $generated_at from committed snapshots in <code>predictions/history/</code>.</p>
+  <p>Historical results do not guarantee future performance. This is not investment advice.</p>
+  <p><a href="index.html">Top 5</a> / <a href="$repo_url">Repository</a> / <a href="$release_url">Model release</a></p>
+</footer>
+</body>
+</html>
+"""
+)
+
+
+def render_history_summary(summary):
+    rows = [
+        render_metric_row("Boards recorded", fmt_int(summary["boards_total"])),
+        render_metric_row(
+            "Resolved / Pending",
+            f'{fmt_int(summary["boards_resolved"])} / {fmt_int(summary["boards_pending"])}',
+        ),
+        render_metric_row("Graded BUY/SELL calls", fmt_int(summary["calls"])),
+        render_metric_row(
+            "Direction hit rate",
+            "pending" if summary["hit_rate"] is None else fmt_rate(summary["hit_rate"]),
+        ),
+        render_metric_row(
+            "BUY hit rate",
+            "pending"
+            if summary["buy_hit_rate"] is None
+            else f'{fmt_rate(summary["buy_hit_rate"])} ({fmt_int(summary["buy_calls"])})',
+        ),
+        render_metric_row(
+            "SELL hit rate",
+            "pending"
+            if summary["sell_hit_rate"] is None
+            else f'{fmt_rate(summary["sell_hit_rate"])} ({fmt_int(summary["sell_calls"])})',
+        ),
+        render_metric_row(
+            "Top-5 avg next-day return",
+            "pending"
+            if summary["top5_avg_return"] is None
+            else fmt_pct(summary["top5_avg_return"]),
+        ),
+        render_metric_row(
+            "Top-5 win rate (> 0%)",
+            "pending"
+            if summary["top5_win_rate"] is None
+            else f'{fmt_rate(summary["top5_win_rate"])} ({fmt_int(summary["top5_calls"])})',
+        ),
+    ]
+    return "\n".join(rows)
+
+
+def render_history_board_rows(boards):
+    if not boards:
+        return '        <tr><td colspan="7">No prediction boards recorded yet.</td></tr>'
+    lines = []
+    for board in boards:
+        as_of = html.escape(fmt_date(board["as_of"]))
+        resolves = (
+            html.escape(fmt_date(board["resolves_on"]))
+            if board["resolves_on"]
+            else '<span class="pending">pending</span>'
+        )
+        status_cls = "hit" if board["status"] == "resolved" else "pending"
+        top5 = html.escape(", ".join(board["top5"]))
+        calls = "—" if board["status"] != "resolved" else fmt_int(board["calls"])
+        hit_rate = (
+            "—" if board["hit_rate"] is None else fmt_rate(board["hit_rate"])
+        )
+        top5_ret = (
+            "—"
+            if board["top5_avg_return"] is None
+            else fmt_pct(board["top5_avg_return"])
+        )
+        lines.append(
+            "        <tr>"
+            f"<td>{as_of}</td>"
+            f"<td>{resolves}</td>"
+            f'<td class="{status_cls}">{board["status"]}</td>'
+            f"<td>{top5}</td>"
+            f'<td class="num">{calls}</td>'
+            f'<td class="num">{hit_rate}</td>'
+            f'<td class="num">{top5_ret}</td>'
+            "</tr>"
+        )
+    return "\n".join(lines)
+
+
+def render_detail_row(row):
+    symbol = html.escape(row["symbol"])
+    score = "n/a" if row["score"] is None else f'{row["score"]:.4f}'
+    ref_close = "n/a" if row["ref_close"] is None else f'{row["ref_close"]:,.2f}'
+    if row["pending"]:
+        fut_close = "—"
+        actual_pct = "—"
+        result = '<span class="pending">PENDING</span>'
+    else:
+        fut_close = f'{row["fut_close"]:,.2f}'
+        actual_pct = fmt_pct(row["realized"])
+        if row["hit"] is True:
+            result = '<span class="hit">HIT</span>'
+        elif row["hit"] is False:
+            result = '<span class="miss">MISS</span>'
+        else:
+            result = "—"
+    return (
+        "        <tr>"
+        f'<td class="num col-rank">{row["rank"]}</td>'
+        f"<td>{symbol}</td>"
+        f'<td class="center">{row["signal"]}</td>'
+        f'<td class="num">{score}</td>'
+        f'<td class="num">{ref_close}</td>'
+        f'<td class="num">{fut_close}</td>'
+        f'<td class="num">{actual_pct}</td>'
+        f'<td class="center">{result}</td>'
+        "</tr>"
+    )
+
+
+def render_detail_sections(boards):
+    if not boards:
+        return '<p class="note">No prediction snapshots found in <code>predictions/history/</code>.</p>'
+    sections = []
+    for index, board in enumerate(boards):
+        open_attr = " open" if index < 2 else ""
+        as_of = html.escape(fmt_date(board["as_of"]))
+        resolves = (
+            fmt_date(board["resolves_on"]) if board["resolves_on"] else "pending"
+        )
+        summary_text = (
+            f'{as_of} ({html.escape(board["horizon"])}) '
+            f'&rarr; {html.escape(resolves)} '
+            f'&middot; {len(board["rows"])} BUY/SELL calls'
+        )
+        if board["hit_rate"] is not None:
+            summary_text += f' &middot; {fmt_rate(board["hit_rate"])} hit rate'
+        rows_html = "\n".join(render_detail_row(row) for row in board["rows"])
+        sections.append(
+            f"<details{open_attr}>\n"
+            f"  <summary>{summary_text}</summary>\n"
+            "  <table>\n"
+            "    <thead>\n"
+            '      <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="center" scope="col">Call</th><th class="num" scope="col">Score</th><th class="num" scope="col">Ref Close</th><th class="num" scope="col">Actual Close</th><th class="num" scope="col">Actual %</th><th class="center" scope="col">Result</th></tr>\n'
+            "    </thead>\n"
+            "    <tbody>\n"
+            f"{rows_html}\n"
+            "    </tbody>\n"
+            "  </table>\n"
+            "</details>"
+        )
+    return "\n".join(sections)
+
+
+def build_page(metrics, picks):
     values = {
+        "style": BASE_STYLE,
         "horizon": html.escape(format_horizon(metrics)),
         "latest_date": fmt_date(metrics.get("latest_date")),
         "picks": render_picks(picks),
@@ -392,10 +837,40 @@ def build_page():
     return TEMPLATE.substitute(values)
 
 
+def build_history_page(metrics, summary, boards):
+    values = {
+        "style": BASE_STYLE,
+        "horizon": html.escape(format_horizon(metrics)),
+        "summary_rows": render_history_summary(summary),
+        "board_rows": render_history_board_rows(boards),
+        "detail_sections": render_detail_sections(boards),
+        "generated_at": fmt_timestamp(metrics.get("generated_at")),
+        "repo_url": REPO_URL,
+        "release_url": RELEASE_URL,
+    }
+    return HISTORY_TEMPLATE.substitute(values)
+
+
 def main():
+    metrics = load_metrics()
+    full_rows = load_full_predictions()
+    picks = load_predictions(metrics)
+
+    recorded = record_snapshot(metrics, full_rows)
+    if recorded is not None:
+        print(f"Snapshot ready: {recorded}")
+
+    snapshots = load_snapshots()
+    summary, boards = grade_snapshots(snapshots)
+
     SITE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    SITE_PATH.write_text(build_page(), encoding="utf-8")
+    SITE_PATH.write_text(build_page(metrics, picks), encoding="utf-8")
     print(f"Wrote {SITE_PATH}")
+
+    HISTORY_SITE_PATH.write_text(
+        build_history_page(metrics, summary, boards), encoding="utf-8"
+    )
+    print(f"Wrote {HISTORY_SITE_PATH}")
 
 
 if __name__ == "__main__":

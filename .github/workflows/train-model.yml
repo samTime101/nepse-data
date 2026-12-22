@@ -74,12 +74,12 @@ jobs:
           python src/buildSite.py
           git config --local user.email "sam101-nepse-bot@users.noreply.github.com"
           git config --local user.name "Samip's NEPSE BOT"
-          git add -- docs/index.html
+          git add -- docs/index.html docs/predictions.html predictions/history/
           if git diff --staged --quiet; then
             echo "Dashboard already up to date."
             exit 0
           fi
-          git commit -m "Update dashboard"
+          git commit -m "Update dashboard and prediction history"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Summary
