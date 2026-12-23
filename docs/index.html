@@ -47,8 +47,8 @@
 <nav><strong>Top 5</strong> &middot; <a href="predictions.html">Predictions vs Actual</a></nav>
 <h1>NEPSE top 5</h1>
 <p><strong>Horizon:</strong> 1D (1 trading day, close(d) → close(d+1))<br>
-<strong>Predicted for:</strong> the next trading day after 22 Dec 2026<br>
-<strong>Data as of:</strong> 22 Dec 2026 (LambdaRank model)</p>
+<strong>Predicted for:</strong> the next trading day after 23 Dec 2026<br>
+<strong>Data as of:</strong> 23 Dec 2026 (LambdaRank model)</p>
 
 <h2>Model top 5</h2>
 <table>
@@ -56,33 +56,33 @@
     <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="num" scope="col">Score</th><th class="num" scope="col">Close (NPR)</th></tr>
   </thead>
   <tbody>
-        <tr><td class="num col-rank">1</td><td>NBF3</td><td class="num">1.205</td><td class="num">9.03</td></tr>
-        <tr><td class="num col-rank">2</td><td>NMBHF2</td><td class="num">1.028</td><td class="num">9.12</td></tr>
-        <tr><td class="num col-rank">3</td><td>NBF2</td><td class="num">0.948</td><td class="num">9.01</td></tr>
-        <tr><td class="num col-rank">4</td><td>DHPL</td><td class="num">0.943</td><td class="num">259.00</td></tr>
-        <tr><td class="num col-rank">5</td><td>NIBLGF</td><td class="num">0.902</td><td class="num">9.00</td></tr>
+        <tr><td class="num col-rank">1</td><td>NIBSF2</td><td class="num">1.061</td><td class="num">8.65</td></tr>
+        <tr><td class="num col-rank">2</td><td>NIBLSTF</td><td class="num">1.035</td><td class="num">8.46</td></tr>
+        <tr><td class="num col-rank">3</td><td>PROFL</td><td class="num">0.964</td><td class="num">335.00</td></tr>
+        <tr><td class="num col-rank">4</td><td>GIBF1</td><td class="num">0.867</td><td class="num">9.98</td></tr>
+        <tr><td class="num col-rank">5</td><td>SEF</td><td class="num">0.752</td><td class="num">9.88</td></tr>
   </tbody>
 </table>
-<p class="note">Scores rank stocks against each other for the next trading day after 22 Dec 2026. Higher is better; they are not probabilities or expected returns. Close is the reference close from 22 Dec 2026 (no live intraday or next-day change is shown here — check <a href="predictions.html">Predictions vs Actual</a> once the next trading day closes). Stocks missing any model feature (for example recent listings without 100 days of history) are excluded from scoring, as in training.</p>
+<p class="note">Scores rank stocks against each other for the next trading day after 23 Dec 2026. Higher is better; they are not probabilities or expected returns. Close is the reference close from 23 Dec 2026 (no live intraday or next-day change is shown here — check <a href="predictions.html">Predictions vs Actual</a> once the next trading day closes). Stocks missing any model feature (for example recent listings without 100 days of history) are excluded from scoring, as in training.</p>
 
 <h2>Accuracy overview</h2>
 <table>
   <tbody>
-        <tr><td>Mean IC (Spearman)</td><td class="num">+0.200 (good)</td></tr>
-        <tr><td>ICIR</td><td class="num">+1.76</td></tr>
-        <tr><td>Days IC > 0</td><td class="num">94.4%</td></tr>
-        <tr><td>NDCG@5</td><td class="num">0.696</td></tr>
-        <tr><td>Top-5 next-day return</td><td class="num">+1.10%</td></tr>
-        <tr><td>Market next-day return</td><td class="num">-0.02%</td></tr>
-        <tr><td>Top-5 pick win rate</td><td class="num">68.9%</td></tr>
-        <tr><td>Days top 5 beat market</td><td class="num">87.0%</td></tr>
-        <tr><td>Top 5 minus bottom 5</td><td class="num">+1.82%</td></tr>
+        <tr><td>Mean IC (Spearman)</td><td class="num">+0.196 (good)</td></tr>
+        <tr><td>ICIR</td><td class="num">+1.78</td></tr>
+        <tr><td>Days IC > 0</td><td class="num">94.2%</td></tr>
+        <tr><td>NDCG@5</td><td class="num">0.688</td></tr>
+        <tr><td>Top-5 next-day return</td><td class="num">+1.04%</td></tr>
+        <tr><td>Market next-day return</td><td class="num">-0.03%</td></tr>
+        <tr><td>Top-5 pick win rate</td><td class="num">67.5%</td></tr>
+        <tr><td>Days top 5 beat market</td><td class="num">84.0%</td></tr>
+        <tr><td>Top 5 minus bottom 5</td><td class="num">+1.77%</td></tr>
         <tr><td>Horizon</td><td>1D (1 trading day, close(d) → close(d+1))</td></tr>
-        <tr><td>Held-out test</td><td>01 Aug 2024 to 21 Dec 2026 (539 days, 153,963 rows)</td></tr>
-        <tr><td>Tradable open-&gt;open IC (538 days)</td><td class="num">+0.075</td></tr>
-        <tr><td>Top-5 open-&gt;open return</td><td class="num">+0.66%</td></tr>
+        <tr><td>Held-out test</td><td>05 Aug 2024 to 22 Dec 2026 (539 days, 154,022 rows)</td></tr>
+        <tr><td>Tradable open-&gt;open IC (538 days)</td><td class="num">+0.074</td></tr>
+        <tr><td>Top-5 open-&gt;open return</td><td class="num">+0.62%</td></tr>
         <tr><td>Market open-&gt;open return</td><td class="num">-0.01%</td></tr>
-        <tr><td>Top 5 minus bottom 5 (open-&gt;open)</td><td class="num">+1.14%</td></tr>
+        <tr><td>Top 5 minus bottom 5 (open-&gt;open)</td><td class="num">+1.13%</td></tr>
   </tbody>
 </table>
 <p class="note">Measured on the held-out test period, which was not used in training. Only stocks with a complete feature history are scored.</p>
@@ -100,7 +100,7 @@
 </ul>
 
 <footer>
-  <p>LightGBM LambdaRank, 169 features, best iteration 425. Generated 22 Dec 2026, 20:22 UTC.</p>
+  <p>LightGBM LambdaRank, 169 features, best iteration 325. Generated 23 Dec 2026, 13:53 UTC.</p>
   <p>Historical results do not guarantee future performance. This is not investment advice.</p>
   <p><a href="predictions.html">Predictions vs Actual</a> / <a href="https://github.com/samTime101/nepse-data">Repository</a> / <a href="https://github.com/samTime101/nepse-data/releases/tag/model-latest">Model release</a> / <a href="https://github.com/samTime101/nepse-data/releases/download/model-latest/metrics.json">metrics.json</a></p>
 </footer>
