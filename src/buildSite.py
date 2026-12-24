@@ -328,12 +328,6 @@ def grade_snapshots(snapshots):
                         board_hits += 1
                         total_hits += 1
                         sell_hits += 1
-                if rank <= TOP_K:
-                    top5_calls += 1
-                    top5_return_sum += realized
-                    if realized > 0:
-                        top5_hits += 1
-
             rows.append(
                 {
                     "rank": rank,
@@ -351,8 +345,15 @@ def grade_snapshots(snapshots):
 
         status = "resolved" if any_resolved else "pending"
         graded_rows = [r for r in rows if r["signal"] in ("BUY", "SELL")]
-        top5_symbols = [r["symbol"] for r in rows[:TOP_K]]
-        top5_resolved = [r["realized"] for r in rows[:TOP_K] if r["realized"] is not None]
+        top5_rows = rows[:TOP_K]
+        top5_symbols = [r["symbol"] for r in top5_rows]
+        top5_resolved = [r for r in top5_rows if r["realized"] is not None]
+        board_top5_calls = len(top5_resolved)
+        board_top5_hits = sum(1 for r in top5_resolved if r["realized"] > 0)
+        board_top5_return_sum = sum(r["realized"] for r in top5_resolved)
+        top5_calls += board_top5_calls
+        top5_hits += board_top5_hits
+        top5_return_sum += board_top5_return_sum
         boards.append(
             {
                 "as_of": as_of,
@@ -362,15 +363,22 @@ def grade_snapshots(snapshots):
                 "status": status,
                 "universe": len(rows),
                 "top5": top5_symbols,
+                "top5_calls": board_top5_calls,
+                "top5_hits": board_top5_hits,
+                "top5_hit_rate": (
+                    board_top5_hits / board_top5_calls if board_top5_calls else None
+                ),
                 "top5_avg_return": (
-                    sum(top5_resolved) / len(top5_resolved) if top5_resolved else None
+                    board_top5_return_sum / board_top5_calls
+                    if board_top5_calls
+                    else None
                 ),
                 "calls": board_calls,
                 "hits": board_hits,
                 "hit_rate": board_hits / board_calls if board_calls else None,
                 "avg_return": board_ret_sum / board_calls if board_calls else None,
                 "rows": graded_rows,
-                "top5_rows": rows[:TOP_K],
+                "top5_rows": top5_rows,
             }
         )
 
@@ -387,6 +395,8 @@ def grade_snapshots(snapshots):
         "sell_calls": sell_calls,
         "sell_hit_rate": sell_hits / sell_calls if sell_calls else None,
         "top5_calls": top5_calls,
+        "top5_hits": top5_hits,
+        "top5_hit_rate": top5_hits / top5_calls if top5_calls else None,
         "top5_win_rate": top5_hits / top5_calls if top5_calls else None,
         "top5_avg_return": top5_return_sum / top5_calls if top5_calls else None,
     }
@@ -653,12 +663,12 @@ Each daily board is recorded once in <code>predictions/history/</code> and never
 $summary_rows
   </tbody>
 </table>
-<p class="note">Grading rule (same as the NEPSE verifier): <strong>BUY</strong> = top 20% by model score (hit iff actual return &gt; 0%); <strong>SELL</strong> = bottom 20% (hit iff actual return &lt; 0%); <strong>HOLD</strong> (middle 60%) is excluded. A flat 0.00% move counts as a miss. Open boards stay <em>pending</em> until the resolve session closes.</p>
+<p class="note"><strong>Top-5 hit rate counts only the five highest-ranked picks on each board:</strong> a Top-5 pick is a hit iff its actual next-day return is &gt; 0%. A flat 0.00% move counts as a miss, and open boards stay <em>pending</em> until the resolve session closes. The all-call metrics and detail tables below list every BUY/SELL call for context using the verifier rule: <strong>BUY</strong> = top 20% by model score (HIT iff actual return &gt; 0%); <strong>SELL</strong> = bottom 20% (HIT iff actual return &lt; 0%); <strong>HOLD</strong> (middle 60%) is excluded.</p>
 
 <h2>Recorded boards</h2>
 <table>
   <thead>
-    <tr><th scope="col">Board Date</th><th scope="col">Predicted For</th><th scope="col">Status</th><th scope="col">Top 5</th><th class="num" scope="col">Graded</th><th class="num" scope="col">Hit Rate</th><th class="num" scope="col">Top-5 Avg</th></tr>
+    <tr><th scope="col">Board Date</th><th scope="col">Predicted For</th><th scope="col">Status</th><th scope="col">Top 5</th><th class="num" scope="col">Top-5 Graded</th><th class="num" scope="col">Top-5 Hit Rate</th><th class="num" scope="col">Top-5 Avg</th></tr>
   </thead>
   <tbody>
 $board_rows
@@ -680,28 +690,21 @@ $detail_sections
 
 
 def render_history_summary(summary):
+    top5_hit_rate = summary["top5_hit_rate"]
     rows = [
         render_metric_row("Boards recorded", fmt_int(summary["boards_total"])),
         render_metric_row(
             "Resolved / Pending",
             f'{fmt_int(summary["boards_resolved"])} / {fmt_int(summary["boards_pending"])}',
         ),
-        render_metric_row("Graded BUY/SELL calls", fmt_int(summary["calls"])),
         render_metric_row(
-            "Direction hit rate",
-            "pending" if summary["hit_rate"] is None else fmt_rate(summary["hit_rate"]),
-        ),
-        render_metric_row(
-            "BUY hit rate",
+            "Top-5 hit rate",
             "pending"
-            if summary["buy_hit_rate"] is None
-            else f'{fmt_rate(summary["buy_hit_rate"])} ({fmt_int(summary["buy_calls"])})',
-        ),
-        render_metric_row(
-            "SELL hit rate",
-            "pending"
-            if summary["sell_hit_rate"] is None
-            else f'{fmt_rate(summary["sell_hit_rate"])} ({fmt_int(summary["sell_calls"])})',
+            if top5_hit_rate is None
+            else (
+                f'{fmt_rate(top5_hit_rate)} '
+                f'({fmt_int(summary["top5_hits"])}/{fmt_int(summary["top5_calls"])})'
+            ),
         ),
         render_metric_row(
             "Top-5 avg next-day return",
@@ -710,10 +713,23 @@ def render_history_summary(summary):
             else fmt_pct(summary["top5_avg_return"]),
         ),
         render_metric_row(
-            "Top-5 win rate (> 0%)",
+            "All-call graded BUY/SELL calls", fmt_int(summary["calls"])
+        ),
+        render_metric_row(
+            "All-call direction hit rate",
+            "pending" if summary["hit_rate"] is None else fmt_rate(summary["hit_rate"]),
+        ),
+        render_metric_row(
+            "All-call BUY hit rate",
             "pending"
-            if summary["top5_win_rate"] is None
-            else f'{fmt_rate(summary["top5_win_rate"])} ({fmt_int(summary["top5_calls"])})',
+            if summary["buy_hit_rate"] is None
+            else f'{fmt_rate(summary["buy_hit_rate"])} ({fmt_int(summary["buy_calls"])})',
+        ),
+        render_metric_row(
+            "All-call SELL hit rate",
+            "pending"
+            if summary["sell_hit_rate"] is None
+            else f'{fmt_rate(summary["sell_hit_rate"])} ({fmt_int(summary["sell_calls"])})',
         ),
     ]
     return "\n".join(rows)
@@ -732,9 +748,15 @@ def render_history_board_rows(boards):
         )
         status_cls = "hit" if board["status"] == "resolved" else "pending"
         top5 = html.escape(", ".join(board["top5"]))
-        calls = "—" if board["status"] != "resolved" else fmt_int(board["calls"])
-        hit_rate = (
-            "—" if board["hit_rate"] is None else fmt_rate(board["hit_rate"])
+        top5_calls = (
+            "—"
+            if board["top5_hit_rate"] is None
+            else fmt_int(board["top5_calls"])
+        )
+        top5_hit_rate = (
+            "—"
+            if board["top5_hit_rate"] is None
+            else fmt_rate(board["top5_hit_rate"])
         )
         top5_ret = (
             "—"
@@ -747,8 +769,8 @@ def render_history_board_rows(boards):
             f"<td>{resolves}</td>"
             f'<td class="{status_cls}">{board["status"]}</td>'
             f"<td>{top5}</td>"
-            f'<td class="num">{calls}</td>'
-            f'<td class="num">{hit_rate}</td>'
+            f'<td class="num">{top5_calls}</td>'
+            f'<td class="num">{top5_hit_rate}</td>'
             f'<td class="num">{top5_ret}</td>'
             "</tr>"
         )
@@ -801,8 +823,11 @@ def render_detail_sections(boards):
             f'&rarr; {html.escape(resolves)} '
             f'&middot; {len(board["rows"])} BUY/SELL calls'
         )
-        if board["hit_rate"] is not None:
-            summary_text += f' &middot; {fmt_rate(board["hit_rate"])} hit rate'
+        if board["top5_hit_rate"] is not None:
+            summary_text += (
+                f' &middot; Top-5 hit rate {fmt_rate(board["top5_hit_rate"])}'
+                f' ({fmt_int(board["top5_hits"])}/{fmt_int(board["top5_calls"])})'
+            )
         rows_html = "\n".join(render_detail_row(row) for row in board["rows"])
         sections.append(
             f"<details{open_attr}>\n"

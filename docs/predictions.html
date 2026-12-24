@@ -54,25 +54,25 @@ Each daily board is recorded once in <code>predictions/history/</code> and never
   <tbody>
         <tr><td>Boards recorded</td><td class="num">3</td></tr>
         <tr><td>Resolved / Pending</td><td class="num">2 / 1</td></tr>
-        <tr><td>Graded BUY/SELL calls</td><td class="num">246</td></tr>
-        <tr><td>Direction hit rate</td><td class="num">61.4%</td></tr>
-        <tr><td>BUY hit rate</td><td class="num">56.0% (125)</td></tr>
-        <tr><td>SELL hit rate</td><td class="num">66.9% (121)</td></tr>
+        <tr><td>Top-5 hit rate</td><td class="num">70.0% (7/10)</td></tr>
         <tr><td>Top-5 avg next-day return</td><td class="num">+0.71%</td></tr>
-        <tr><td>Top-5 win rate (> 0%)</td><td class="num">70.0% (10)</td></tr>
+        <tr><td>All-call graded BUY/SELL calls</td><td class="num">246</td></tr>
+        <tr><td>All-call direction hit rate</td><td class="num">61.4%</td></tr>
+        <tr><td>All-call BUY hit rate</td><td class="num">56.0% (125)</td></tr>
+        <tr><td>All-call SELL hit rate</td><td class="num">66.9% (121)</td></tr>
   </tbody>
 </table>
-<p class="note">Grading rule (same as the NEPSE verifier): <strong>BUY</strong> = top 20% by model score (hit iff actual return &gt; 0%); <strong>SELL</strong> = bottom 20% (hit iff actual return &lt; 0%); <strong>HOLD</strong> (middle 60%) is excluded. A flat 0.00% move counts as a miss. Open boards stay <em>pending</em> until the resolve session closes.</p>
+<p class="note"><strong>Top-5 hit rate counts only the five highest-ranked picks on each board:</strong> a Top-5 pick is a hit iff its actual next-day return is &gt; 0%. A flat 0.00% move counts as a miss, and open boards stay <em>pending</em> until the resolve session closes. The all-call metrics and detail tables below list every BUY/SELL call for context using the verifier rule: <strong>BUY</strong> = top 20% by model score (HIT iff actual return &gt; 0%); <strong>SELL</strong> = bottom 20% (HIT iff actual return &lt; 0%); <strong>HOLD</strong> (middle 60%) is excluded.</p>
 
 <h2>Recorded boards</h2>
 <table>
   <thead>
-    <tr><th scope="col">Board Date</th><th scope="col">Predicted For</th><th scope="col">Status</th><th scope="col">Top 5</th><th class="num" scope="col">Graded</th><th class="num" scope="col">Hit Rate</th><th class="num" scope="col">Top-5 Avg</th></tr>
+    <tr><th scope="col">Board Date</th><th scope="col">Predicted For</th><th scope="col">Status</th><th scope="col">Top 5</th><th class="num" scope="col">Top-5 Graded</th><th class="num" scope="col">Top-5 Hit Rate</th><th class="num" scope="col">Top-5 Avg</th></tr>
   </thead>
   <tbody>
         <tr><td>23 Dec 2026</td><td><span class="pending">pending</span></td><td class="pending">pending</td><td>NIBSF2, NIBLSTF, PROFL, GIBF1, SEF</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
-        <tr><td>22 Dec 2026</td><td>23 Dec 2026</td><td class="hit">resolved</td><td>NBF3, NMBHF2, NBF2, DHPL, NIBLGF</td><td class="num">123</td><td class="num">58.5%</td><td class="num">+0.83%</td></tr>
-        <tr><td>21 Dec 2026</td><td>22 Dec 2026</td><td class="hit">resolved</td><td>GIBF1, KMCDB, NBF2, NIBSF2, NICGF2</td><td class="num">123</td><td class="num">64.2%</td><td class="num">+0.59%</td></tr>
+        <tr><td>22 Dec 2026</td><td>23 Dec 2026</td><td class="hit">resolved</td><td>NBF3, NMBHF2, NBF2, DHPL, NIBLGF</td><td class="num">5</td><td class="num">80.0%</td><td class="num">+0.83%</td></tr>
+        <tr><td>21 Dec 2026</td><td>22 Dec 2026</td><td class="hit">resolved</td><td>GIBF1, KMCDB, NBF2, NIBSF2, NICGF2</td><td class="num">5</td><td class="num">60.0%</td><td class="num">+0.59%</td></tr>
   </tbody>
 </table>
 
@@ -214,7 +214,7 @@ Each daily board is recorded once in <code>predictions/history/</code> and never
   </table>
 </details>
 <details open>
-  <summary>22 Dec 2026 (1D) &rarr; 23 Dec 2026 &middot; 126 BUY/SELL calls &middot; 58.5% hit rate</summary>
+  <summary>22 Dec 2026 (1D) &rarr; 23 Dec 2026 &middot; 126 BUY/SELL calls &middot; Top-5 hit rate 80.0% (4/5)</summary>
   <table>
     <thead>
       <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="center" scope="col">Call</th><th class="num" scope="col">Score</th><th class="num" scope="col">Ref Close</th><th class="num" scope="col">Actual Close</th><th class="num" scope="col">Actual %</th><th class="center" scope="col">Result</th></tr>
@@ -350,7 +350,7 @@ Each daily board is recorded once in <code>predictions/history/</code> and never
   </table>
 </details>
 <details>
-  <summary>21 Dec 2026 (1D) &rarr; 22 Dec 2026 &middot; 125 BUY/SELL calls &middot; 64.2% hit rate</summary>
+  <summary>21 Dec 2026 (1D) &rarr; 22 Dec 2026 &middot; 125 BUY/SELL calls &middot; Top-5 hit rate 60.0% (3/5)</summary>
   <table>
     <thead>
       <tr><th class="num col-rank" scope="col">#</th><th scope="col">Symbol</th><th class="center" scope="col">Call</th><th class="num" scope="col">Score</th><th class="num" scope="col">Ref Close</th><th class="num" scope="col">Actual Close</th><th class="num" scope="col">Actual %</th><th class="center" scope="col">Result</th></tr>
